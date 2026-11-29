@@ -159,7 +159,7 @@ function manDangNhap(tc) {
       nut.disabled = false; nut.classList.remove('dang'); nut.firstChild.textContent = 'Đăng nhập'; mk.select();
     }
   });
-  const quay = tc.quayLai ? h('button', { class: 'nut-lk dn-quay', type: 'button', onclick: () => { boManTK(); try { window.dispatchEvent(new CustomEvent('kho-nq-doi')); } catch (e) { } } }, '← Quay lại xem số liệu công khai') : null;
+  const quay = tc.quayLai ? h('button', { class: 'nut-lk dn-quay-lai', type: 'button', onclick: () => { boManTK(); try { window.dispatchEvent(new CustomEvent('kho-nq-doi')); } catch (e) { } } }, '← Quay lại xem số liệu công khai') : null;
   manTK(theTK('Đăng nhập', 'Cán bộ dùng tài khoản do Ban Xây dựng Đảng cấp để cập nhật số liệu, ghi ý kiến chỉ đạo. Không dùng chung tài khoản; đăng xuất khi dùng máy công cộng.',
     tc.thongBao ? h('p', { class: 'dn-tb' }, tc.thongBao) : null, f, quay));
 }

@@ -8,7 +8,7 @@ Trang chạy trên GitHub Pages là trang tĩnh: tự nó không lưu được t
 
 Làm một lần, khoảng 20 phút, bằng tài khoản Google của Ban Xây dựng Đảng (tài khoản này là chủ sở hữu dự án; nên bật xác minh 2 bước).
 
-> **Tình trạng (29/11/2026): các mục A, B, C đã làm xong.** Dự án `theo-doi-chi-tieu-nq-thanhquoi` (gói Spark); Firestore `(default)` bản Standard, vị trí asia-southeast1 (Singapore), chế độ production; đã bật Email/Password; đã cài và chạy thử `firestore.rules` trên máy chủ; đã đăng ký ứng dụng web, cấu hình nằm trong `data/cau_hinh.js`. Tài khoản quản trị đầu tiên đã nhận quyền; đã nạp 175 bản ghi ban đầu. Hai tài khoản thử `thu.daumoi`, `thu.thuongtruc` đã **khóa** sau khi kiểm tra quy tắc (có thể xóa hẳn ở Authentication → Users). Trang chạy tại **https://xthanhquoi.github.io/theodoinq/** (kho `xthanhquoi/theodoinq`); tên miền `xthanhquoi.github.io` đã thêm ở bước A7. Còn lại: cấp tài khoản cho các đơn vị.
+> **Tình trạng (29/11/2026): các mục A, B, C đã làm xong.** Dự án `theo-doi-chi-tieu-nq-thanhquoi` (gói Spark); Firestore `(default)` bản Standard, vị trí asia-southeast1 (Singapore), chế độ production; đã bật Email/Password; đã cài và chạy thử `firestore.rules` trên máy chủ; đã đăng ký ứng dụng web, cấu hình nằm trong `data/cau_hinh.js`. Tài khoản quản trị đầu tiên đã nhận quyền; đã nạp 175 bản ghi ban đầu. Hai tài khoản thử `thu.daumoi`, `thu.thuongtruc` đã **khóa** sau khi kiểm tra quy tắc (có thể xóa hẳn ở Authentication → Users). Trang chạy tại **https://xthanhquoi.github.io/theodoinq/** (kho `xthanhquoi/theodoinq`); tên miền `xthanhquoi.github.io` đã thêm ở bước A7. Ngày 29/11/2026 đã cấp tài khoản cho Thường trực Đảng ủy, các đồng chí Ủy viên Ban Thường vụ và 09 cơ quan đầu mối (đổi mật khẩu ở lần đăng nhập đầu); số liệu đã cập nhật, khóa sổ và công khai đến hết tháng 10/2026.
 
 ## A. Tạo dự án Firebase
 
@@ -48,10 +48,17 @@ Các giá trị cấu hình không phải mật khẩu (Firebase thiết kế đ
    Sau mỗi lần cấp, bấm **Sao chép thông tin** và gửi riêng cho người dùng; người dùng phải đổi mật khẩu tạm ở lần đăng nhập đầu tiên.
 5. Kho GitHub là kho công khai: sau khi nạp xong, nên xóa tệp `data/du_lieu.js` khỏi kho (Ban giữ bản trên máy) để số liệu chỉ còn trong cơ sở dữ liệu có đăng nhập.
 
+## Công khai số liệu tổng quát (người không đăng nhập)
+
+- Người không đăng nhập mở trang sẽ xem **bản số liệu công khai**: danh mục 16 chỉ tiêu, các chỉ số, số liệu và mức đánh giá của các kỳ **đã khóa sổ** (Trang chủ, Tổng quan, Chỉ tiêu xét thường xuyên, Theo đầu mối, Chỉ đạo, Danh sách chỉ số, chi tiết chỉ tiêu). Không có ghi chú, nguồn số liệu, tên người nhập, ý kiến chỉ đạo, nhiệm vụ, nhật ký, tài khoản.
+- Chỉ người đăng nhập mới cập nhật số liệu (đầu mối, đúng đơn vị mình), ghi ý kiến chỉ đạo, giao nhiệm vụ (Thường trực). Nút **Đăng nhập** ở góc phải thanh tiêu đề.
+- Quản trị → **Công khai số liệu tổng quát**: bật, công khai lại ngay, ngừng công khai. Mỗi lần khóa sổ hoặc mở khóa một kỳ, trang tự công khai lại; sửa danh mục, chỉ tiêu năm xong thì bấm “Công khai lại ngay”.
+- Bản công khai lưu ở `congkhai/tongquan`; quy tắc bảo mật cho mọi người đọc riêng bản này, các bảng khác vẫn phải đăng nhập (đã kiểm tra trên máy chủ: đọc không đăng nhập bảng số liệu chi tiết, ý kiến chỉ đạo, tài khoản, nhật ký, nhiệm vụ đều bị từ chối).
+
 ## D. Hằng tháng
 
 - Đầu mối đăng nhập, nhập số liệu kỳ liền trước; Thường trực xem, chỉ đạo, giao nhiệm vụ; các đơn vị báo cáo nhiệm vụ trên trang.
-- Ban Xây dựng Đảng khóa sổ kỳ sau khi tổng hợp báo cáo, rồi **Quản trị → Cơ sở dữ liệu → Tải tệp sao lưu toàn bộ** và giữ tệp trên máy của Ban.
+- Ban Xây dựng Đảng khóa sổ kỳ sau khi tổng hợp báo cáo (trang tự công khai số liệu kỳ đó cho người không đăng nhập), rồi **Quản trị → Cơ sở dữ liệu → Tải tệp sao lưu toàn bộ** và giữ tệp trên máy của Ban.
 - Cán bộ chuyển công tác: khóa tài khoản ngay; cấp tài khoản cho người thay thế.
 
 ## E. Hạn mức miễn phí

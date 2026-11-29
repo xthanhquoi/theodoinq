@@ -2,7 +2,7 @@
 
 Trang web theo dõi, đánh giá tiến độ thực hiện 16 chỉ tiêu Nghị quyết Đại hội đại biểu Đảng bộ xã Thạnh Quới lần thứ I, nhiệm kỳ 2025 - 2030 và Nghị quyết năm của Ban Chấp hành Đảng bộ xã. Bản chạy trên **GitHub Pages**: trang tĩnh, không cần máy chủ, không cần đăng nhập.
 
-Phiên bản bộ tệp: `20261129-1505`.
+Phiên bản bộ tệp: `20261129-1551`.
 
 ## Cấu trúc
 
@@ -38,6 +38,7 @@ Khi điền cấu hình Firebase vào `data/cau_hinh.js` (làm theo **HUONG_DAN_
 - Số liệu, ý kiến, nhiệm vụ lưu tập trung trên Cloud Firestore, mọi người thấy ngay; mỗi lần ghi kèm một dòng nhật ký (ai, lúc nào, sửa gì).
 - Máy chủ kiểm tra quyền ở mỗi lần đọc, ghi theo `firestore.rules`: người chưa đăng nhập không đọc được gì; đầu mối chỉ ghi được chỉ số của đơn vị mình, kỳ chưa khóa sổ.
 - Quản trị tải tệp sao lưu toàn bộ (.json), nạp hoặc khôi phục dữ liệu từ tệp.
+- **Xem công khai**: người không đăng nhập xem bản số liệu tổng quát các kỳ đã khóa sổ (không có ghi chú, nguồn, người nhập, ý kiến chỉ đạo, nhiệm vụ); Quản trị bật, tắt ở mục *Công khai số liệu tổng quát*, khóa sổ thì tự công khai lại.
 
 Mục “Cập nhật số liệu hằng tháng” dưới đây áp dụng cho bản không tài khoản.
 
