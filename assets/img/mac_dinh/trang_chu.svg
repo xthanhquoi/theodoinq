@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="troi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d9b8"/><stop offset=".45" stop-color="#fbecd8"/><stop offset="1" stop-color="#e9f1e2"/></linearGradient>
+<radialGradient id="mt" cx="1110" cy="330" r="260" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3c9"/><stop offset=".25" stop-color="#ffe29a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe29a" stop-opacity="0"/></radialGradient>
+<linearGradient id="kenh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe3ee"/><stop offset="1" stop-color="#7fb9cc"/></linearGradient>
+</defs>
+<rect width="1536" height="1024" fill="url(#troi)"/>
+<circle cx="1110" cy="330" r="260" fill="url(#mt)"/>
+<circle cx="1110" cy="330" r="62" fill="#fbd27a"/>
+<path d="M0 470 Q60 440 120 462 T250 455 T380 468 T520 450 T660 466 T800 452 T940 470 T1080 448 T1220 466 T1360 450 T1536 462 V540 H0Z" fill="#8fb57c" opacity=".75"/>
+<path d="M0 505 Q80 480 160 500 T330 492 T500 506 T680 488 T860 504 T1040 486 T1220 502 T1400 488 T1536 500 V600 H0Z" fill="#5f8f4f"/>
+<path d="M0 560 L1536 540 L1536 640 L0 700Z" fill="#e7c766"/>
+<path d="M0 700 L1536 640 L1536 735 L0 830Z" fill="#a9cf68"/>
+<path d="M0 830 L1536 735 L1536 840 L0 980Z" fill="#d9b94e"/>
+<path d="M0 980 L1536 840 L1536 1024 L0 1024Z" fill="#8fbf5c"/>
+<path d="M1536 610 C1300 650 1180 700 1060 780 C940 860 860 940 760 1024 L980 1024 C1060 940 1140 880 1260 800 C1360 735 1450 700 1536 690Z" fill="url(#kenh)"/>
+<g fill="#f3e7d2" stroke="#c9b597" stroke-width="2">
+<rect x="1190" y="520" width="92" height="56"/><rect x="1318" y="506" width="110" height="64"/><rect x="1450" y="530" width="80" height="50"/>
+</g>
+<g fill="#b8322a">
+<path d="M1178 524 L1236 488 L1294 524Z"/><path d="M1306 510 L1373 468 L1440 510Z"/><path d="M1440 534 L1490 502 L1536 534Z"/>
+</g>
+<g fill="#3f6e3a">
+<path d="M1120 560 q14 -90 6 -150" stroke="#6b5a3c" stroke-width="7" fill="none"/>
+<path d="M1126 410 q-70 -10 -110 40 q60 -20 110 -40z M1126 410 q60 -40 120 -10 q-70 0 -120 10z M1126 410 q-20 -60 -80 -80 q40 50 80 80z M1126 410 q40 -50 100 -60 q-60 30 -100 60z"/>
+<path d="M980 590 q10 -70 4 -120" stroke="#6b5a3c" stroke-width="6" fill="none"/>
+<path d="M984 470 q-56 -8 -88 32 q48 -16 88 -32z M984 470 q48 -32 96 -8 q-56 0 -96 8z M984 470 q-16 -48 -64 -64 q32 40 64 64z M984 470 q32 -40 80 -48 q-48 24 -80 48z"/>
+</g>
+</svg>

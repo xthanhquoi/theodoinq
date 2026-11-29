@@ -1,0 +1,103 @@
+rules_version = '2';
+// Quy tắc bảo mật Cloud Firestore – trang "Theo dõi thực hiện chỉ tiêu Nghị quyết", Đảng bộ xã Thạnh Quới.
+// Cách cài: Firebase Console > Firestore Database > Rules > xóa nội dung cũ, dán toàn bộ tệp này > Publish.
+// Phân quyền theo hồ sơ tài khoản nguoi/<uid> (trường vai):
+//   quantri    – Ban Xây dựng Đảng: cấp, khóa tài khoản; sửa danh mục, cấu hình, khóa sổ; ghi mọi dữ liệu; đọc nhật ký.
+//   thuongtruc – Thường trực Đảng ủy: ghi ý kiến chỉ đạo; giao, sửa, đánh giá nhiệm vụ; đọc nhật ký.
+//   daumoi     – Phòng ban, đơn vị đầu mối: ghi số liệu các chỉ số đơn vị được giao (kỳ chưa khóa sổ); báo cáo nhiệm vụ được giao.
+//   xem        – chỉ đọc.
+// Người chưa đăng nhập, tài khoản chưa được cấp hồ sơ hoặc đã bị khóa: không đọc, không ghi được gì.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function dangNhap() { return request.auth != null; }
+    function hoSoPath() { return /databases/$(database)/documents/nguoi/$(request.auth.uid); }
+    function coHoSo() { return dangNhap() && exists(hoSoPath()); }
+    function hoSo() { return get(hoSoPath()).data; }
+    function hoatDong() { return coHoSo() && hoSo().get('khoa', false) != true && hoSo().get('vai', '') in ['quantri', 'thuongtruc', 'daumoi', 'xem']; }
+    function laQT() { return hoatDong() && hoSo().vai == 'quantri'; }
+    function laTT() { return hoatDong() && hoSo().vai in ['quantri', 'thuongtruc']; }
+    function laDM() { return hoatDong() && hoSo().vai == 'daumoi'; }
+    function dvToi() { return hoSo().get('dv', ''); }
+    function chiDoi(ks) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(ks); }
+    function chungPath() { return /databases/$(database)/documents/cauhinh/chung; }
+    function kyKhoa(ky) { return exists(chungPath()) && get(chungPath()).data.get('khoa', {}).get(ky, false) == true; }
+
+    // Danh mục: 16 chỉ tiêu, chỉ số, đơn vị
+    match /nhomct/{id} { allow read: if hoatDong(); allow write: if laQT(); }
+    match /chitieu/{id} { allow read: if hoatDong(); allow write: if laQT(); }
+    match /donvi/{id} { allow read: if hoatDong(); allow write: if laQT(); }
+
+    // Cấu hình chung (khóa sổ, hạn cập nhật...) và mốc khởi tạo (ai là quản trị đầu tiên)
+    match /cauhinh/{id} {
+      allow read: if hoatDong() || (dangNhap() && id == 'khoitao');
+      allow write: if laQT() && id != 'khoitao';
+      allow create: if id == 'khoitao' && dangNhap()
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(hoSoPath()).data.vai == 'quantri';
+    }
+
+    // Hồ sơ tài khoản (và tên người của dữ liệu cũ)
+    match /nguoi/{uid} {
+      allow read: if hoatDong() || (dangNhap() && request.auth.uid == uid);
+      allow create, update, delete: if laQT();
+      // Người dùng tự ghi: bỏ cờ "phải đổi mật khẩu", ghi lần đăng nhập cuối
+      allow update: if dangNhap() && request.auth.uid == uid
+        && chiDoi(['doiMK', 'lanCuoi'])
+        && request.resource.data.get('doiMK', false) == false;
+      // Thiết lập lần đầu: khi chưa có mốc khởi tạo, người đăng nhập đầu tiên nhận quyền quản trị
+      allow create: if dangNhap() && request.auth.uid == uid
+        && request.resource.data.vai == 'quantri'
+        && request.resource.data.get('khoa', false) == false
+        && !exists(/databases/$(database)/documents/cauhinh/khoitao)
+        && getAfter(/databases/$(database)/documents/cauhinh/khoitao).data.uid == request.auth.uid;
+    }
+
+    // Số liệu chỉ số theo kỳ: mã bản ghi = <kỳ>__<mã chỉ số>
+    match /ketqua/{id} {
+      allow read: if hoatDong();
+      allow delete: if laQT();
+      allow create, update: if laQT() || (laDM()
+        && id == request.resource.data.ky + '__' + request.resource.data.ma
+        && request.resource.data.nguoi == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ky', 'ma', 'gt', 'dat', 'gc', 'nguon', 'dv', 'nguoi', 'luc', 'ls'])
+        && get(/databases/$(database)/documents/chitieu/$(request.resource.data.ma)).data.get('dm', '') == dvToi()
+        && !kyKhoa(request.resource.data.ky));
+    }
+
+    // Ý kiến chỉ đạo theo chỉ tiêu
+    match /chidao/{id} {
+      allow read: if hoatDong();
+      allow create: if laQT() || (laTT() && request.resource.data.nguoi == request.auth.uid);
+      allow update: if laQT();
+      allow delete: if laQT() || (laTT() && resource.data.nguoi == request.auth.uid);
+    }
+
+    // Nhiệm vụ Thường trực giao cho các đơn vị
+    function laDvNV() { return resource.data.get('dv', '') == dvToi() || dvToi() in resource.data.get('ph', []); }
+    function chiBaoCao() {
+      let cu = resource.data.get('bc', []);
+      let moi = request.resource.data.get('bc', []);
+      return chiDoi(['bc', 'tt', 'luc'])
+        && moi.size() == cu.size() + 1
+        && moi[cu.size()].uid == request.auth.uid
+        && (cu.size() == 0 || moi[0:cu.size()] == cu)
+        && (request.resource.data.tt == resource.data.tt
+            || (resource.data.tt in ['moi', 'dang', 'chodanhgia'] && request.resource.data.tt in ['dang', 'chodanhgia']));
+    }
+    match /nhiemvu/{id} {
+      allow read: if hoatDong();
+      allow create: if laTT() && request.resource.data.tao.uid == request.auth.uid;
+      allow update: if laTT() || (laDM() && laDvNV() && chiBaoCao());
+      allow delete: if laTT();
+    }
+
+    // Nhật ký thay đổi: chỉ thêm, không sửa, không xóa
+    match /nhatky/{id} {
+      allow read: if laTT();
+      allow create: if hoatDong()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.t == request.time;
+    }
+  }
+}

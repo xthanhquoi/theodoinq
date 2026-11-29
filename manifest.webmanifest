@@ -1,0 +1,16 @@
+{
+  "name": "Theo dõi chỉ tiêu Nghị quyết – Đảng bộ xã Thạnh Quới",
+  "short_name": "Chỉ tiêu NQ",
+  "description": "Theo dõi, đánh giá tiến độ thực hiện chỉ tiêu Nghị quyết Đảng bộ xã Thạnh Quới.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f0e7",
+  "theme_color": "#a1111a",
+  "icons": [
+    { "src": "assets/img/bieu_trung_192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/img/bieu_trung_512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/img/bieu_trung_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
