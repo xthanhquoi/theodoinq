@@ -6,7 +6,7 @@ rules_version = '2';
 //   thuongtruc – Thường trực Đảng ủy: ghi ý kiến chỉ đạo; giao, sửa, đánh giá nhiệm vụ; đọc nhật ký.
 //   daumoi     – Phòng ban, đơn vị đầu mối: ghi số liệu các chỉ số đơn vị được giao (kỳ chưa khóa sổ); báo cáo nhiệm vụ được giao.
 //   xem        – chỉ đọc.
-// Người chưa đăng nhập, tài khoản chưa được cấp hồ sơ hoặc đã bị khóa: không đọc, không ghi được gì.
+// Người chưa đăng nhập, tài khoản chưa được cấp hồ sơ hoặc đã bị khóa: chỉ đọc được bản số liệu công khai congkhai/tongquan; không ghi được gì.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -90,6 +90,12 @@ service cloud.firestore {
       allow create: if laTT() && request.resource.data.tao.uid == request.auth.uid;
       allow update: if laTT() || (laDM() && laDvNV() && chiBaoCao());
       allow delete: if laTT();
+    }
+
+    // Số liệu tổng quát công khai (Ban Xây dựng Đảng phát hành khi khóa sổ): ai cũng đọc được, chỉ Quản trị ghi
+    match /congkhai/{id} {
+      allow read: if true;
+      allow write: if laQT();
     }
 
     // Nhật ký thay đổi: chỉ thêm, không sửa, không xóa

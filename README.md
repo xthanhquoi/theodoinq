@@ -2,7 +2,7 @@
 
 Trang web theo dõi, đánh giá tiến độ thực hiện 16 chỉ tiêu Nghị quyết Đại hội đại biểu Đảng bộ xã Thạnh Quới lần thứ I, nhiệm kỳ 2025 - 2030 và Nghị quyết năm của Ban Chấp hành Đảng bộ xã. Bản chạy trên **GitHub Pages**: trang tĩnh, không cần máy chủ, không cần đăng nhập.
 
-Phiên bản bộ tệp: `20261129-1435`.
+Phiên bản bộ tệp: `20261129-1505`.
 
 ## Cấu trúc
 

@@ -125,7 +125,8 @@ function moTaLoiDN(e) {
   if (/requires-recent-login/.test(c)) return 'Phiên đăng nhập đã lâu. Đăng xuất, đăng nhập lại rồi đổi mật khẩu.';
   return 'Chưa thực hiện được (' + (c || (e && e.message) || 'lỗi không rõ') + ').';
 }
-function manDangNhap() {
+function manDangNhap(tc) {
+  tc = tc || {};
   const tdn = h('input', { name: 'tdn', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true, placeholder: 'Ví dụ: ubnd.vanphong' });
   const mk = h('input', { name: 'mk', type: 'password', autocomplete: 'current-password', required: true, placeholder: 'Mật khẩu' });
   const nho = h('input', { type: 'checkbox', name: 'nho', checked: true });
@@ -158,7 +159,9 @@ function manDangNhap() {
       nut.disabled = false; nut.classList.remove('dang'); nut.firstChild.textContent = 'Đăng nhập'; mk.select();
     }
   });
-  manTK(theTK('Đăng nhập', 'Dùng tài khoản do Ban Xây dựng Đảng cấp. Không dùng chung tài khoản; đăng xuất khi dùng máy công cộng.', f));
+  const quay = tc.quayLai ? h('button', { class: 'nut-lk dn-quay', type: 'button', onclick: () => { boManTK(); try { window.dispatchEvent(new CustomEvent('kho-nq-doi')); } catch (e) { } } }, '← Quay lại xem số liệu công khai') : null;
+  manTK(theTK('Đăng nhập', 'Cán bộ dùng tài khoản do Ban Xây dựng Đảng cấp để cập nhật số liệu, ghi ý kiến chỉ đạo. Không dùng chung tài khoản; đăng xuất khi dùng máy công cộng.',
+    tc.thongBao ? h('p', { class: 'dn-tb' }, tc.thongBao) : null, f, quay));
 }
 function nutDangXuat(chu) { return h('button', { class: 'nut', type: 'button', onclick: async () => { try { await U.signOut(auth); } catch (e) { } location.reload(); } }, chu || 'Đăng xuất'); }
 function manChuaCapQuyen(u) {
@@ -491,6 +494,26 @@ async function saoLuu() {
   try { const s = await F.getDocs(F.query(F.collection(fs, 'nhatky'), F.orderBy('t', 'desc'), F.limit(5000))); o.nhatky = {}; s.forEach(d => { o.nhatky[d.id] = thuong(d.data()); }); dem.nhatky = s.size; } catch (e) { }
   return { blob: new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' }), ten: 'sao_luu_chi_tieu_nq_' + dauThoiGian(now) + '.json', dem: dem };
 }
+/* Công khai số liệu tổng quát: bản tóm tắt congkhai/tongquan (ai cũng đọc được) gồm danh mục và số liệu các kỳ ĐÃ KHÓA SỔ;
+   không có ghi chú, nguồn, người nhập, lịch sử sửa, ý kiến chỉ đạo, nhiệm vụ, tài khoản. tat = true: ngừng công khai (xóa bản tóm tắt). */
+async function congKhai(tat) {
+  canQT();
+  if (tat) { await ghi([{ loai: 'xoa', path: 'congkhai/tongquan' }], 'Ngừng công khai số liệu tổng quát'); return null; }
+  const lay = async b => { const s = await F.getDocs(F.collection(fs, b)); const o = {}; s.forEach(d => { o[d.id] = thuong(d.data()); }); return o; };
+  let nhomct, chitieu, donvi, ketqua, chung;
+  try {
+    [nhomct, chitieu, donvi, ketqua] = await Promise.all(['nhomct', 'chitieu', 'donvi', 'ketqua'].map(lay));
+    const c = await F.getDoc(F.doc(fs, 'cauhinh', 'chung')); chung = c.exists() ? thuong(c.data()) : {};
+  } catch (e) { throw loiFB(e); }
+  const khoa = (chung && chung.khoa) || {}, ky = Object.keys(khoa).filter(k => khoa[k] === true).sort();
+  const o = { luc: iso(), nguoi: toi.ten || '', kyCuoi: ky.length ? ky[ky.length - 1] : '', khoa: {}, nhomct: nhomct, chitieu: {}, donvi: donvi, ketqua: {} };
+  ky.forEach(k => { o.khoa[k] = true; });
+  Object.keys(chitieu).forEach(id => { const m = Object.assign({}, chitieu[id]); delete m.ghi; o.chitieu[id] = m; });
+  let n = 0;
+  Object.keys(ketqua).forEach(id => { const r = ketqua[id]; if (!r || khoa[r.ky] !== true) return; n++; o.ketqua[id] = { ky: r.ky, ma: r.ma, gt: typeof r.gt === 'number' ? r.gt : null, dat: r.dat || null, dv: r.dv || '', luc: r.luc || '', cn: r.nguoi ? 1 : 0 }; });
+  await ghi([{ loai: 'set', path: 'congkhai/tongquan', d: o }], 'Công khai số liệu tổng quát' + (o.kyCuoi ? ' đến ' + kyChu(o.kyCuoi) : '') + ' (' + n + ' số liệu)');
+  return { luc: o.luc, kyCuoi: o.kyCuoi, so: n };
+}
 function ngheNhatKy(cb, n) {
   return F.onSnapshot(F.query(F.collection(fs, 'nhatky'), F.orderBy('t', 'desc'), F.limit(n || 300)),
     s => cb(s.docs.map(d => Object.assign({ id: d.id }, thuong(d.data({ serverTimestamps: 'estimate' }))))), e => cb(null, loiFB(e)));
@@ -511,8 +534,46 @@ function taoKhoNQ() {
     doiMatKhau: doiMatKhau, taoTaiKhoan: taoTaiKhoan, suaTaiKhoan: suaTaiKhoan, khoaTaiKhoan: khoaTaiKhoan, batDoiMK: batDoiMK,
     guiThuDatLai: guiThuDatLai, capLai: capLai,
     docTepDuLieu: docTepDuLieu, taiDuLieuKem: taiDuLieuKem, napDuLieu: napDuLieu, saoLuu: saoLuu, ngheNhatKy: ngheNhatKy,
-    ghiNhieu: (ops, tom) => ghi(ops, tom)
+    congKhai: congKhai, ghiNhieu: (ops, tom) => ghi(ops, tom)
   };
+}
+
+/* ---------- Chế độ xem công khai (không đăng nhập): đọc bản tóm tắt congkhai/tongquan, không ghi được gì ---------- */
+let cheDoKhach = false;
+function taoDbKhach(d) {
+  const st = new Map(), META = { fromCache: false, hasPendingWrites: false };
+  const nap = (bo, m) => { if (m && typeof m === 'object') Object.keys(m).forEach(id => st.set(bo + '/' + id, m[id])); };
+  nap('nhomct', d.nhomct); nap('chitieu', d.chitieu); nap('donvi', d.donvi); nap('ketqua', d.ketqua);
+  st.set('cauhinh/chung', { khoa: d.khoa || {} });
+  const snapDoc = p => { const v = st.get(p); return { id: p.split('/').pop(), exists: v !== undefined, data: () => sao(v), metadata: META }; };
+  const snapCol = c => { const n = c.split('/').length + 1; const docs = Array.from(st.keys()).filter(k => k.indexOf(c + '/') === 0 && k.split('/').length === n).sort().map(snapDoc); return { docs: docs, size: docs.length, empty: !docs.length, metadata: META }; };
+  const cam = () => Promise.reject({ code: 'permission_denied', message: 'Cần đăng nhập bằng tài khoản được cấp để cập nhật.' });
+  const refD = p => ({ id: p.split('/').pop(), path: p, get: () => Promise.resolve(snapDoc(p)), set: cam, update: cam, 'delete': cam, onSnapshot: cb => { setTimeout(() => cb(snapDoc(p)), 0); return () => { }; }, collection: x => refC(p + '/' + x) });
+  const refC = p => { const r = { path: p, doc: id => refD(p + '/' + (id || 'moi')), add: cam, get: () => Promise.resolve(snapCol(p)), onSnapshot: cb => { setTimeout(() => cb(snapCol(p)), 0); return () => { }; }, where: () => r, orderBy: () => r, limit: () => r }; return r; };
+  return { doc: refD, collection: refC };
+}
+async function vaoCheDoKhach() {
+  if (cheDoKhach) return; cheDoKhach = true;
+  let s = null;
+  try { s = await F.getDoc(F.doc(fs, 'congkhai', 'tongquan')); } catch (e) { s = null; }
+  if (!s || !s.exists()) { manDangNhap({ thongBao: 'Ban Xây dựng Đảng chưa công khai số liệu tổng quát. Cán bộ có tài khoản đăng nhập để xem, cập nhật số liệu.' }); return; }
+  const d = thuong(s.data()), dbK = taoDbKhach(d);
+  const userK = {
+    isOwner: () => Promise.resolve(false), canEdit: () => Promise.resolve(false), can: () => Promise.resolve(false), id: () => Promise.resolve(null),
+    me: () => Promise.resolve({ id: null, name: '', email: null, isOwner: false, canEdit: false, avatarUrl: '', color: '#888' }),
+    profiles: ids => Promise.resolve((Array.isArray(ids) ? ids : [ids]).reduce((o, i) => { o[i] = { id: i, name: '', avatarUrl: '', color: '#888', email: null, isMe: false, guest: true }; return o; }, {}))
+  };
+  window.KHO_NQ = {
+    taiKhoan: true, khach: true, san: Promise.resolve(), trangThai: () => 'san', vai: 'khach', nguoi: { id: null, ten: '', dv: '' },
+    toi: () => ({ ten: '', vai: 'khach', tenDN: '' }), TEN_VAI: TEN_VAI, MO_TA_VAI: MO_TA_VAI, TEN_TT_NV: TEN_TT_NV, DS_VAI: DS_VAI,
+    duAn: (CH.firebase && CH.firebase.projectId) || '', mien: MIEN, chuDau: chuDau, luuTep: luuTep,
+    congKhaiTT: { luc: d.luc || '', kyCuoi: d.kyCuoi || '', nguoi: d.nguoi || '' },
+    phienBan: () => ({}), daMaHoa: () => false, matKhauDangDung: () => false, coMaHoa: () => false, luuDuoc: () => true,
+    soThayDoi: () => 0, dsThayDoi: () => [], tepGui: () => null,
+    dangNhap: () => manDangNhap({ quayLai: true })
+  };
+  boManTK();
+  CHO.giai({ use: n => Promise.resolve(({ db: dbK, user: userK, downloads: downloads })[n] || null) });
 }
 function vaoTrang(u, d) {
   toi = Object.assign({}, d, { uid: u.uid, email: u.email || d.tenDN || '' });
@@ -555,7 +616,8 @@ async function batDau() {
     fs = F.getFirestore(app);
   } catch (e) { manLoi('Cấu hình máy chủ dữ liệu chưa đúng', 'Ban Xây dựng Đảng kiểm tra lại tệp data/cau_hinh.js (các giá trị apiKey, authDomain, projectId, appId lấy từ Firebase).'); return; }
   U.onAuthStateChanged(auth, u => {
-    if (!u) { if (huyHoSo) { huyHoSo(); huyHoSo = null; } if (sanSang) { location.reload(); return; } manDangNhap(); return; }
+    if (!u) { if (huyHoSo) { huyHoSo(); huyHoSo = null; } if (sanSang) { location.reload(); return; } vaoCheDoKhach(); return; }
+    if (cheDoKhach) { location.reload(); return; } // vừa đăng nhập từ trang công khai: tải lại để vào bản có tài khoản
     nghiHoSo(u);
   });
 }

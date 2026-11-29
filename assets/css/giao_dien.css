@@ -730,6 +730,16 @@ input[type=date]{color:var(--chu);background:var(--o-nhap);border:1px solid var(
 @media (max-width:640px){.nv-nho{grid-template-columns:auto minmax(0,1fr)}.nv-nho-dv,.nv-nho-han{grid-column:2}}
 @media (min-width:1180px){.cn-luoi:has(>:nth-child(8)){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .hd-vai td{vertical-align:middle}
+/* Xem công khai (không đăng nhập) */
+.che-do.khach{background:rgba(255,215,106,.16);border-color:rgba(255,215,106,.75);color:#fff7d6;padding:5px 13px 5px 10px}
+.che-do.khach:hover{background:rgba(255,215,106,.28)}
+.che-do.khach svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.viec-toi.cong-khai{background:var(--mat);background:linear-gradient(120deg,var(--mat) 0%,var(--mat) 55%,color-mix(in srgb,var(--dat) 12%,var(--mat)) 100%)}
+.tk-av.ck-av{background:linear-gradient(135deg,#3cc07a,#12713f)}
+.tk-av.ck-av svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dn-tb{font-size:13px;color:var(--chu);background:var(--vang-n);border-radius:10px;padding:10px 12px}
+.dn-quay{justify-self:center}
+.chip-ds.bat{color:var(--dat-c);background:var(--dat-n);border-color:transparent}
 
 /* ---------- In trang (Ctrl+P) ---------- */
 @media print{

@@ -99,6 +99,7 @@ function henVe(){if(hgVe)return;hgVe=setTimeout(()=>{hgVe=null;ve();},40);}
 function dangGo(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('[data-giu]')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));}
 document.addEventListener('focusout',()=>{if(S.choVe)setTimeout(()=>{if(S.choVe&&!dangGo()){S.choVe=false;ve();}},0);});
 function ve(){
+  if(document.body.classList.contains('man-tk'))return; // đang hiện màn hình đăng nhập (bản có tài khoản)
   if(dangGo()){S.choVe=true;return;}
   if(!S.kyChon||!S.ky)S.ky=kyMacDinh();
   veNguoiXem();capNhatTieuDe();veChan();dungCuon();
@@ -118,11 +119,12 @@ function veNguoiXem(){const el=$('#nguoi-xem'),K=window.KHO_NQ;if(!K||!S.db){el.
   const v=K.vai,t=TEN_VAI[v]||TEN_VAI.xem;el.className='che-do '+v;el.replaceChildren(h('i'),h('span',{class:'cdl-dai'},(K.nguoi.ten&&v!=='xem'?K.nguoi.ten+' · ':'')+t),h('span',{class:'cdl-ngan'},VAI_NGAN[v]||'Xem'));
   el.title=t+' – bấm để đổi chế độ làm việc trên máy này';el.setAttribute('aria-label',el.title);el.hidden=false;}
 const NAV=[['trang-chu','Trang chủ','nha'],['tong-quan','Tổng quan','tongquan'],['thuong-xuyen','Thường xuyên','thuongxuyen'],['dau-moi','Đầu mối','daumoi'],['chi-dao','Chỉ đạo','chidao'],['nhiem-vu','Nhiệm vụ','nhiemvu'],['danh-sach','Danh sách','danhsach'],['cap-nhat','Cập nhật','capnhat'],['quan-tri','Quản trị','quantri'],['huong-dan','Hướng dẫn','huongdan']];
-function veDieuHuong(moi){const k=$('#dh-nav-k');if(!k)return;const qt=String(quanTri())+String(TK());
-  if(!k.childElementCount||k.dataset.qt!==qt){k.dataset.qt=qt;k.replaceChildren(...NAV.filter(x=>(x[0]!=='quan-tri'||quanTri())&&(x[0]!=='nhiem-vu'||TK())).map(x=>h('a',{href:'#'+x[0],'data-v':x[0],html:ICON[x[2]]+'<span>'+x[1]+'</span>'})));}
+function veDieuHuong(moi){const k=$('#dh-nav-k');if(!k)return;const qt=String(quanTri())+String(TK())+String(khach());
+  if(!k.childElementCount||k.dataset.qt!==qt){k.dataset.qt=qt;k.replaceChildren(...NAV.filter(x=>(x[0]!=='quan-tri'||quanTri())&&(x[0]!=='nhiem-vu'||(TK()&&!khach()))&&(x[0]!=='cap-nhat'||!khach())).map(x=>h('a',{href:'#'+x[0],'data-v':x[0],html:ICON[x[2]]+'<span>'+x[1]+'</span>'})));}
   let cur=null;k.querySelectorAll('a').forEach(a=>{if(a.dataset.v===S.view){a.setAttribute('aria-current','page');cur=a;}else a.removeAttribute('aria-current');});
   if(moi&&cur){const l=cur.offsetLeft,w=cur.offsetWidth;if(l<k.scrollLeft||l+w>k.scrollLeft+k.clientWidth)k.scrollLeft=Math.max(0,l-k.clientWidth/2+w/2);}}
 function veChan(){const el=$('#chan-dl'),K=window.KHO_NQ;if(!el||!K)return;
+  if(K.taiKhoan&&K.khach){const ck=K.congKhaiTT||{};el.textContent='Số liệu công khai'+(ck.kyCuoi?' đến hết '+tenKy(ck.kyCuoi).toLowerCase():'')+(ck.luc?' · công khai lúc '+thoiGian(ck.luc):'');return;}
   if(K.taiKhoan){const lc=lanCapNhat();el.textContent='Dữ liệu trực tuyến'+(lc?' · cập nhật lần cuối '+thoiGian(lc):'');return;}const pb=K.phienBan()||{};
   el.textContent=pb.luc?'Số liệu chung đóng gói lúc '+thoiGian(pb.luc)+(K.daMaHoa()?' · đã mã hóa':''):'Số liệu chung: bản ban đầu';}
 function thanhThayDoi(){const K=window.KHO_NQ;if(!K||K.vai==='xem')return null;const n=K.soThayDoi(),luu=K.luuDuoc();
@@ -146,6 +148,7 @@ function veView(){
     const tb=thongBao('Chưa có danh mục chỉ tiêu',TK()&&quanTri()?'Cơ sở dữ liệu chưa có danh mục 16 chỉ tiêu. Vào Quản trị → Cơ sở dữ liệu, bấm “Dùng tệp số liệu đi kèm trang” để nạp danh mục và số liệu ban đầu.':'Quản trị trang cần nạp danh mục chỉ tiêu Nghị quyết trước khi các đầu mối cập nhật số liệu.');
     if(TK()&&quanTri())tb.append(h('div',{class:'hang-chon'},h('a',{class:'nut-chinh',href:'#quan-tri',html:ICON.quantri+'<span>Mở Quản trị</span>'})));return tb;}
   const kq0=S.cham&&!tatCaSan()?thongBaoNho('Kết nối chậm: một phần số liệu có thể chưa phải bản mới nhất.'):null;
+  if(khach()&&(S.view==='cap-nhat'||S.view==='nhiem-vu'||S.view==='quan-tri')){const tb=thongBao('Mục dành cho cán bộ có tài khoản','Cập nhật số liệu, ghi ý kiến chỉ đạo, giao và báo cáo nhiệm vụ, quản trị trang cần đăng nhập bằng tài khoản do Ban Xây dựng Đảng cấp. Người xem chung theo dõi số liệu công khai ở các mục Trang chủ, Tổng quan, Danh sách chỉ số.');tb.append(h('div',{class:'hang-chon'},nutDangNhap()));return tb;}
   let v;
   switch(S.view){case 'tong-quan':v=veTongQuan();break;case 'thuong-xuyen':v=veThuongXuyen();break;case 'dau-moi':v=veDauMoi();break;
     case 'chi-dao':v=veChiDao();break;case 'nhiem-vu':v=veNhiemVu();break;case 'danh-sach':v=veDanhSach();break;
@@ -260,10 +263,11 @@ function veTrangChu(){
     o(1,'thuong-xuyen','thuongxuyen','Chỉ tiêu xét thường xuyên',dsThuongXuyen(ky).length+' chỉ số đánh giá hằng tháng'),
     o(2,'dau-moi','daumoi','Theo đầu mối',dvs+' đầu mối phụ trách; tình hình cập nhật'),
     o(3,'chi-dao','chidao','Chỉ đạo, điều hành',can?can+' chỉ số cần tập trung chỉ đạo':'Không có chỉ số chậm tiến độ'),
-    o(4,'cap-nhat','capnhat','Cập nhật số liệu','Kỳ '+tenKy(kyCN).toLowerCase()+': '+daCN+'/'+cs.length+' chỉ số đã có số liệu'),
+    khach()?h('a',{class:'o-cn vao',style:'--i:4',href:'#trang-chu',onclick:e=>{e.preventDefault();window.KHO_NQ.dangNhap();}},h('span',{class:'o-icon',html:ICON.dangnhap}),h('b',null,'Đăng nhập'),h('span',{class:'o-phu'},'Cán bộ cập nhật số liệu, ghi ý kiến chỉ đạo, báo cáo nhiệm vụ'))
+      :o(4,'cap-nhat','capnhat','Cập nhật số liệu','Kỳ '+tenKy(kyCN).toLowerCase()+': '+daCN+'/'+cs.length+' chỉ số đã có số liệu'),
     o(5,'danh-sach','danhsach','Danh sách chỉ số','Tìm, lọc; tải bảng Excel, phụ lục Word'),
-    TK()?o(6,'nhiem-vu','nhiemvu','Phân công nhiệm vụ',S.nv.size?[...S.nv.values()].filter(x=>x.tt!=='xong'&&x.tt!=='huy').length+' nhiệm vụ đang thực hiện':'Thường trực giao việc, đơn vị báo cáo'):null,
-    TK()?(quanTri()?o(7,'quan-tri','quantri','Quản trị','Tài khoản, cơ sở dữ liệu, nhật ký, khóa sổ'):o(7,'huong-dan','huongdan','Hướng dẫn sử dụng','Đăng nhập, nhập số liệu, giao và báo cáo nhiệm vụ')):null);
+    TK()&&!khach()?o(6,'nhiem-vu','nhiemvu','Phân công nhiệm vụ',S.nv.size?[...S.nv.values()].filter(x=>x.tt!=='xong'&&x.tt!=='huy').length+' nhiệm vụ đang thực hiện':'Thường trực giao việc, đơn vị báo cáo'):null,
+    TK()&&!khach()?(quanTri()?o(7,'quan-tri','quantri','Quản trị','Tài khoản, cơ sở dữ liệu, nhật ký, khóa sổ'):o(7,'huong-dan','huongdan','Hướng dẫn sử dụng','Đăng nhập, nhập số liệu, giao và báo cáo nhiệm vụ')):null);
   return h('div',{class:'man'},hero,kpi,TK()?khoiTrangChuTK():null,
     h('div',{class:'muc-dau'},h('h3',null,'Kết quả theo lĩnh vực'),h('a',{href:'#danh-sach',onclick:()=>{S.locDS={q:'',lv:'',tt:'',dv:[]};}},'Xem toàn bộ chỉ số')),
     h('div',{class:'lv-luoi'},NHOM.map((g,i)=>theLV(g,dg,dgcs,i))),
@@ -354,7 +358,8 @@ function nutDV(v){return h('button',{class:'lk-ct',type:'button',title:v.ten+': 
 function veChiDao(){
   const ky=S.ky,cds=[...S.cd.values()].sort((a,b)=>(b.luc||'').localeCompare(a.luc||'')).slice(0,10);
   const k2=h('section',{class:'khoi'},h('h2',null,'Ý kiến chỉ đạo mới nhất'));
-  if(!cds.length)k2.append(h('p',{class:'phu nho'},'Chưa có ý kiến chỉ đạo trên trang. Lãnh đạo ghi ý kiến tại phần chi tiết của từng chỉ tiêu (bấm vào tên chỉ tiêu ở màn hình Tổng quan).'));
+  if(khach())k2.append(h('p',{class:'phu nho'},'Ý kiến chỉ đạo của Thường trực Đảng ủy chỉ hiển thị với cán bộ đã đăng nhập.'),h('div',{class:'hang-chon'},nutDangNhap('nut')));
+  else if(!cds.length)k2.append(h('p',{class:'phu nho'},'Chưa có ý kiến chỉ đạo trên trang. Lãnh đạo ghi ý kiến tại phần chi tiết của từng chỉ tiêu (bấm vào tên chỉ tiêu ở màn hình Tổng quan).'));
   else k2.append(h('ul',{class:'cd-ds'},cds.map(x=>{const c=S.nhomct.get(x.ct);return h('li',null,h('div',{class:'nho'},c?nutCT(c,'('+c.so+') '+c.ten):'Chỉ tiêu không còn trong danh mục'),h('p',null,x.nd),h('div',{class:'phu nho'},(tenNguoi(x.nguoi)||'Lãnh đạo')+' · '+thoiGian(x.luc)+(x.ky?' · kỳ '+tenKy(x.ky):'')));})));
   return h('div',{class:'man'},manDau('Chỉ đạo, điều hành: chỉ số cần tập trung, ý kiến chỉ đạo',true),h('div',{class:'luoi luoi-2'},veCanChiDao(ky),h('div',{class:'luoi'},k2,veGanDay())));}
 
@@ -460,7 +465,7 @@ function veNutMau(){const b=$('#nut-giao-dien');if(!b)return;const toi=laToi();b
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',toi?'#3f060b':'#a1111a');}
 function doiMau(){const moi=laToi()?'light':'dark';document.documentElement.setAttribute('data-theme',moi);try{localStorage.setItem('ctnq_gh_giao_dien',moi);}catch(e){}veNutMau();}
 /* Hộp chọn chế độ làm việc */
-function moCheDo(){const K=window.KHO_NQ;if(!K)return;if(K.taiKhoan){moTaiKhoan();return;}const hop=$('#hop');
+function moCheDo(){const K=window.KHO_NQ;if(!K)return;if(K.taiKhoan){if(K.khach)K.dangNhap();else moTaiKhoan();return;}const hop=$('#hop');
   const ten=h('input',{type:'text',id:'cdl-ten',value:K.nguoi.ten||'',placeholder:'Ví dụ: Nguyễn Văn A',autocomplete:'name'}),dv=h('input',{type:'text',id:'cdl-dv',value:K.nguoi.dv||'',placeholder:'Ví dụ: Phòng Kinh tế xã'});
   const o=(v,td,mt)=>h('label',{class:'vai-o'},h('input',{type:'radio',name:'vai',value:v,checked:K.vai===v?true:null}),h('b',null,td),h('span',null,mt));
   const loi=h('p',{class:'loi-chu nho',hidden:true});
@@ -504,10 +509,10 @@ function veTinhHinhCapNhat(){
     h('div',{class:'cuon'},h('table',{class:'bang gon'},h('thead',null,h('tr',null,h('th',null,'Đầu mối'),h('th',{class:'so-cot'},'Chỉ số đã cập nhật'),h('th',null,'Lần cuối'))),tb)));
 }
 function veGanDay(){
-  const ds=[...S.kq.values()].filter(r=>r.nguoi).sort((a,b)=>(b.luc||'').localeCompare(a.luc||'')).slice(0,8);
+  const ds=[...S.kq.values()].filter(r=>r.nguoi||r.cn).sort((a,b)=>(b.luc||'').localeCompare(a.luc||'')).slice(0,8);
   const k=h('section',{class:'khoi'},h('h2',null,'Cập nhật gần đây'));
   if(!ds.length){k.append(h('p',{class:'phu nho'},'Chưa có lượt cập nhật nào của các đầu mối. Số liệu các tháng 6 - 9/2026 được nhập ban đầu từ báo cáo của Đảng ủy xã.'));return k;}
-  k.append(h('ul',{class:'gd'},ds.map(r=>{const m=S.ct.get(r.ma);return h('li',null,h('span',{class:'phu nho'},thoiGian(r.luc)+' · '),h('b',null,tenNguoi(r.nguoi)),' cập nhật '+(m?'('+m.so+') '+m.ten:r.ma)+', '+tenKy(r.ky)+': ',h('b',null,m?giaTriChu(m,r):''));})));
+  k.append(h('ul',{class:'gd'},ds.map(r=>{const m=S.ct.get(r.ma);return h('li',null,h('span',{class:'phu nho'},thoiGian(r.luc)+' · '),h('b',null,r.nguoi?tenNguoi(r.nguoi):tenDVNgan(r.dv)),' cập nhật '+(m?'('+m.so+') '+m.ten:r.ma)+', '+tenKy(r.ky)+': ',h('b',null,m?giaTriChu(m,r):''));})));
   return k;
 }
 
@@ -551,7 +556,7 @@ function hangCS(m,d,ky){
 function chiTietCS(m,ky){
   const nam=ky.slice(0,4),box=h('div',{class:'cs-ct'}),r=kq(m.id,ky);
   if(r)box.append(h('dl',{class:'tt-dl'},r.gc?[h('dt',null,'Ghi chú'),h('dd',null,r.gc)]:null,r.nguon?[h('dt',null,'Nguồn, căn cứ'),h('dd',null,r.nguon)]:null,
-    h('dt',null,'Cập nhật'),h('dd',null,r.nguoi?tenNguoi(r.nguoi)+', '+thoiGian(r.luc):'Nhập ban đầu từ báo cáo của Đảng ủy xã')));
+    h('dt',null,'Cập nhật'),h('dd',null,r.nguoi?tenNguoi(r.nguoi)+', '+thoiGian(r.luc):r.cn?tenDV(r.dv)+', '+thoiGian(r.luc):'Nhập ban đầu từ báo cáo của Đảng ủy xã')));
   else box.append(h('p',{class:'phu nho'},'Chưa có số liệu '+tenKy(ky)+'.'));
   if(m.ghi)box.append(h('p',{class:'phu nho'},m.ghi));
   const t1=h('tr',null,h('th',null,'Tháng')),t2=h('tr',null,h('th',null,'Kết quả')),t3=h('tr',null,h('th',null,'Đánh giá'));
@@ -562,6 +567,7 @@ function chiTietCS(m,ky){
   return box;
 }
 function khoiChiDao(c){
+  if(khach())return h('div',{class:'cd'},h('p',{class:'phu nho'},'Ý kiến chỉ đạo chỉ hiển thị với cán bộ đã đăng nhập.'));
   const ds=[...S.cd.values()].filter(x=>x.ct===c.id).sort((a,b)=>(b.luc||'').localeCompare(a.luc||''));
   const box=h('div',{class:'cd'},h('div',null,h('b',null,'Ý kiến chỉ đạo'),h('span',{class:'phu nho'},ds.length?' ('+ds.length+')':' – chưa có ý kiến')));
   if(ds.length){box.append(h('ul',{class:'cd-ds'},ds.slice(0,S.mo['cd'+c.id]?100:3).map(x=>h('li',null,h('p',null,x.nd),
@@ -660,7 +666,7 @@ function khoiGui(){const K=window.KHO_NQ,ds=K.dsThayDoi().filter(x=>/^(ketqua|ch
 
 /* ---------- Quản trị ---------- */
 async function luuCfg(p){await S.db.doc('cauhinh/chung').set(JSON.parse(JSON.stringify(Object.assign({},S.cfg,p))));}
-function veQuanTri(){if(TK())return h('div',{class:'luoi'},qtTaiKhoan(),qtDuLieuTK(),qtNhatKy(),qtKhoaSo(),qtChiSo(),qtDonVi(),qtNoiDung());return h('div',{class:'luoi'},qtNhanTep(),qtDongGoi(),qtKhoaSo(),qtChiSo(),qtDonVi(),qtNoiDung());}
+function veQuanTri(){if(TK())return h('div',{class:'luoi'},qtTaiKhoan(),qtCongKhai(),qtDuLieuTK(),qtNhatKy(),qtKhoaSo(),qtChiSo(),qtDonVi(),qtNoiDung());return h('div',{class:'luoi'},qtNhanTep(),qtDongGoi(),qtKhoaSo(),qtChiSo(),qtDonVi(),qtNoiDung());}
 /* Bước 1: nhận tệp của các đầu mối */
 function qtNhanTep(){const K=window.KHO_NQ;
   const inp=h('input',{type:'file',accept:'.json,application/json',multiple:true,class:'an-chu',id:'tep-nhan'});
@@ -714,7 +720,9 @@ function qtKhoaSo(){const nam=S.namQT;
   const luoi=h('div',{class:'khoa-luoi'});
   for(let i=1;i<=12;i++){const ky=nam+'-'+pad(i),bat=khoa(ky);
     luoi.append(h('button',{type:'button',class:'khoa-o'+(bat?' bat':''),'aria-pressed':bat?'true':'false',onclick:async e=>{const b=e.currentTarget;b.disabled=true;const kk=Object.assign({},S.cfg.khoa||{});if(kk[ky])delete kk[ky];else kk[ky]=true;
-      try{await luuCfg({khoa:kk});bao((kk[ky]?'Đã khóa sổ ':'Đã mở khóa ')+tenKy(ky)+'.');}catch(er){loiGhi(er);}finally{b.disabled=false;}}},h('b',null,'Tháng '+i),h('span',null,bat?'Đã khóa sổ':'Đang mở')));}
+      try{await luuCfg({khoa:kk});let them='';
+        if(TK()&&S.ck&&S.ck.luc){try{const r=await window.KHO_NQ.congKhai();them=' Đã công khai lại '+r.so+' số liệu'+(r.kyCuoi?' đến hết '+tenKy(r.kyCuoi).toLowerCase():'')+'.';}catch(e2){them=' Chưa công khai lại được số liệu, bấm “Công khai lại ngay”.';}}
+        bao((kk[ky]?'Đã khóa sổ ':'Đã mở khóa ')+tenKy(ky)+'.'+them);}catch(er){loiGhi(er);}finally{b.disabled=false;}}},h('b',null,'Tháng '+i),h('span',null,bat?'Đã khóa sổ':'Đang mở')));}
   const han=h('input',{type:'number',min:'1',max:'28',id:'han-ngay','aria-label':'Hạn cập nhật, ngày trong tháng',style:'width:6em',value:S.cfg.han_ngay||''});
   const nutHan=h('button',{class:'nut',type:'button',onclick:async()=>{const v=han.value?Math.max(1,Math.min(28,Math.round(+han.value))):null;try{await luuCfg({han_ngay:v});bao(v?'Hạn cập nhật: ngày '+v+' của tháng liền sau kỳ.':'Đã bỏ hạn cập nhật.');}catch(e){loiGhi(e);}}},'Lưu hạn');
   return h('section',{class:'khoi','data-giu':''},h('h2',null,'Khóa sổ kỳ, hạn cập nhật'),h('p',{class:'phu nho'},'Kỳ đã khóa sổ thì đầu mối không sửa được số liệu; quản trị vẫn sửa được. Chọn năm để khóa sổ và nhập chỉ tiêu năm ở các mục dưới.'),
@@ -849,7 +857,7 @@ function taoXlsx(ky){
   const nam=ky.slice(0,4),rows=[['STT','Mã','Chỉ tiêu Nghị quyết','Chỉ số theo dõi','ĐVT','Chỉ tiêu năm '+nam,'Kết quả','Kỳ của số liệu','Tỷ lệ so chỉ tiêu năm (%)','Đánh giá','Đầu mối','Ghi chú','Nguồn, căn cứ','Người cập nhật','Thời gian cập nhật']];
   dsCT().forEach(c=>csCua(c.id).forEach(m=>{const d=danhGia(m,ky),r=d.g.r,kh=khNam(m,nam);
     rows.push([c.so,m.so,c.ten,m.ten,m.dvt||'',m.kieu==='dinhtinh'?(m.mo_ta_kh||''):(kh==null?'':kh),r?(m.kieu==='dinhtinh'?giaTriChu(m,r):r.gt):'',r?tenKy(d.g.ky):'',
-      (r&&m.kieu!=='dinhtinh'&&(m.kieu==='luyke'||(m.ss||'>=')==='>=')&&kh)?Math.round(r.gt/kh*1000)/10:'',TT[d.st].ten,tenDV(m.dm),r?(r.gc||''):'',r?(r.nguon||''):'',r?(r.nguoi?tenNguoi(r.nguoi):'Nhập ban đầu'):'',r?thoiGian(r.luc):'']);}));
+      (r&&m.kieu!=='dinhtinh'&&(m.kieu==='luyke'||(m.ss||'>=')==='>=')&&kh)?Math.round(r.gt/kh*1000)/10:'',TT[d.st].ten,tenDV(m.dm),r?(r.gc||''):'',r?(r.nguon||''):'',r?(r.nguoi?tenNguoi(r.nguoi):r.cn?tenDVNgan(r.dv):'Nhập ban đầu'):'',r?thoiGian(r.luc):'']);}));
   const col=i=>{let s='';i++;while(i){const q=(i-1)%26;s=String.fromCharCode(65+q)+s;i=Math.floor((i-1)/26);}return s;};
   let sd='';rows.forEach((row,ri)=>{sd+='<row r="'+(ri+1)+'">';row.forEach((v,ci)=>{const ref=col(ci)+(ri+1),st=ri===0?' s="1"':'';
     if(typeof v==='number'&&isFinite(v))sd+='<c r="'+ref+'"'+st+'><v>'+v+'</v></c>';else if(v!==''&&v!=null)sd+='<c r="'+ref+'" t="inlineStr"'+st+'><is><t xml:space="preserve">'+xmlEsc(v)+'</t></is></c>';});sd+='</row>';});
@@ -893,7 +901,8 @@ async function khoiDong(){
   theoDoi('ketqua',S.db.collection('ketqua'),s=>{S.kq=map(s);for(const k in S.nhap)if(!S.nhap[k].ban)delete S.nhap[k];});
   theoDoi('chidao',S.db.collection('chidao'),s=>{S.cd=map(s);});
   theoDoi('cauhinh',S.db.doc('cauhinh/chung'),d=>{S.cfg=d.exists?Object.assign({},d.data()):{};});
-  if(TK()){theoDoi('nhiemvu',S.db.collection('nhiemvu'),s=>{S.nv=map(s);});theoDoi('nguoi',S.db.collection('nguoi'),s=>{S.tk=map(s);});}
+  if(TK()&&!khach()){theoDoi('nhiemvu',S.db.collection('nhiemvu'),s=>{S.nv=map(s);});theoDoi('nguoi',S.db.collection('nguoi'),s=>{S.tk=map(s);});
+    if(quanTri())theoDoi('congkhai',S.db.doc('congkhai/tongquan'),d=>{S.ck=d.exists?d.data():null;});}
   setTimeout(()=>{if(!tatCaSan()){S.cham=true;henVe();}},10000);
   window.addEventListener('kho-nq-doi',henVe);
   ve();
@@ -901,6 +910,9 @@ async function khoiDong(){
 /* ===== Bản có tài khoản (cơ sở dữ liệu trực tuyến Firebase): tài khoản, quản trị người dùng, cơ sở dữ liệu, nhật ký, phân công nhiệm vụ =====
    Ghép vào ung_dung.js khi dựng (dung_github.ps1 thay dòng đánh dấu MO_RONG). Chỉ hoạt động khi window.KHO_NQ.taiKhoan = true. */
 function TK(){return !!(window.KHO_NQ&&window.KHO_NQ.taiKhoan);}
+function khach(){return TK()&&!!window.KHO_NQ.khach;}
+function ttCongKhai(){return (TK()&&window.KHO_NQ.congKhaiTT)||{};}
+function nutDangNhap(lop){return h('button',{class:lop||'nut-chinh',type:'button',onclick:()=>window.KHO_NQ.dangNhap(),html:ICON.dangnhap+'<span>Đăng nhập</span>'});}
 function vaiToi(){return TK()?window.KHO_NQ.vai:'';}
 function laTTk(){return TK()&&(vaiToi()==='thuongtruc'||vaiToi()==='quantri');}
 function laDMk(){return TK()&&vaiToi()==='daumoi';}
@@ -917,11 +929,15 @@ Object.assign(ICON,{
   xong:SV('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>'),
   sao:SV('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/>'),
   saoChep:SV('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
-  nhatky:SV('<path d="M4 4h12l4 4v12H4z"/><path d="M8 11h8M8 15h5"/>')});
-Object.assign(S,{tk:new Map(),nv:new Map(),locTK:{q:'',vai:'',khoa:false},locNV:null,locNK:{q:''},nk:null,nkLoi:null,nkHuy:null,nap:{},nvMo:null,nvNhap:{}});
+  nhatky:SV('<path d="M4 4h12l4 4v12H4z"/><path d="M8 11h8M8 15h5"/>'),
+  dangnhap:SV('<path d="M14 4h5v16h-5"/><path d="M10 8l4 4-4 4M14 12H4"/>'),
+  congkhai:SV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/>')});
+Object.assign(S,{ck:null,tk:new Map(),nv:new Map(),locTK:{q:'',vai:'',khoa:false},locNV:null,locNK:{q:''},nk:null,nkLoi:null,nkHuy:null,nap:{},nvMo:null,nvNhap:{}});
 
 /* ---------- Tài khoản đang dùng ---------- */
 function veChipTK(el){const K=window.KHO_NQ,t=K.toi(),v=K.vai,tv=TEN_VAI_TK[v]||v;
+  if(K.khach){el.className='che-do khach';el.innerHTML=ICON.dangnhap+'<span class="cdl-dai">Đăng nhập để cập nhật, chỉ đạo</span><span class="cdl-ngan">Đăng nhập</span>';
+    el.title='Cán bộ đăng nhập bằng tài khoản được cấp để cập nhật số liệu, ghi ý kiến chỉ đạo';el.setAttribute('aria-label','Đăng nhập');el.hidden=false;return;}
   el.className='che-do tk vai-'+v;el.replaceChildren(h('i',{class:'tk-av'},K.chuDau(t.ten)),h('span',{class:'cdl-dai'},(t.ten||'Tài khoản')+' · '+tv),h('span',{class:'cdl-ngan'},tv));
   el.title='Tài khoản: '+(t.ten||t.tenDN||'')+' ('+tv+'). Bấm để đổi mật khẩu, đăng xuất';el.setAttribute('aria-label',el.title);el.hidden=false;}
 function hopMo(loai,node){const hop=$('#hop');hop.dataset.loai=loai;hop.replaceChildren(node);hop.hidden=false;document.body.classList.add('khoa-cuon');}
@@ -1056,6 +1072,16 @@ function qtDuLieuTK(){const K=window.KHO_NQ,st=S.nap,trong=!S.nhomct.size&&!S.ct
     thong,trong?h('p',{class:'khoi tb-nho'},'Cơ sở dữ liệu chưa có danh mục chỉ tiêu. Bấm “Dùng tệp số liệu đi kèm trang” để nạp 16 chỉ tiêu, các chỉ số, đơn vị và số liệu ban đầu.'):null,
     h('h3',{class:'qt-h3'},'Nạp, khôi phục dữ liệu'),h('div',{class:'hang-chon'},nutKem,h('label',{class:'nut',for:'tep-nap',tabindex:'0',onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}}},'Chọn tệp du_lieu.js hoặc tệp sao lưu'),inp),xem,
     h('h3',{class:'qt-h3'},'Sao lưu'),h('div',{class:'hang-chon'},nutSL,h('span',{class:'phu nho'},'Tệp .json gồm toàn bộ danh mục, số liệu, ý kiến, nhiệm vụ, tài khoản và 5.000 dòng nhật ký gần nhất.')));}
+
+/* ---------- Quản trị: công khai số liệu tổng quát ---------- */
+function qtCongKhai(){const K=window.KHO_NQ,ck=S.ck,dang=!!(ck&&ck.luc);
+  const nut=h('button',{class:'nut-chinh',type:'button',html:ICON.congkhai+'<span>'+(dang?'Công khai lại ngay':'Bật công khai số liệu')+'</span>'});
+  nut.addEventListener('click',async()=>{nut.disabled=true;try{const r=await K.congKhai();bao('Đã công khai '+r.so+' số liệu'+(r.kyCuoi?' đến hết '+tenKy(r.kyCuoi).toLowerCase():'')+'.');}catch(e){loiGhi(e);}finally{nut.disabled=false;}});
+  const ds=ck&&ck.ketqua?Object.keys(ck.ketqua).length:0;
+  return h('section',{class:'khoi','data-giu':''},h('div',{class:'form-dau'},h('h2',null,'Công khai số liệu tổng quát'),h('span',{class:'chip-ds'+(dang?' bat':''),html:ICON.congkhai+'<span>'+(dang?'Đang công khai':'Chưa công khai')+'</span>'})),
+    h('p',{class:'phu nho'},'Người không đăng nhập mở trang sẽ xem bản số liệu công khai: danh mục 16 chỉ tiêu, các chỉ số, số liệu và mức đánh giá của các kỳ ĐÃ KHÓA SỔ; không có ghi chú, nguồn, tên người nhập, ý kiến chỉ đạo, nhiệm vụ. Mỗi lần khóa sổ hoặc mở khóa một kỳ, trang tự công khai lại; sửa danh mục, chỉ tiêu năm xong thì bấm “Công khai lại ngay”.'),
+    dang?h('p',{class:'nho'},'Bản đang công khai: '+ds+' số liệu'+(ck.kyCuoi?', đến hết '+tenKy(ck.kyCuoi).toLowerCase():'')+'; công khai lúc '+thoiGian(ck.luc)+(ck.nguoi?' ('+ck.nguoi+')':'')+'.'):h('p',{class:'nho'},'Chưa công khai: người không đăng nhập chỉ thấy màn hình đăng nhập.'),
+    h('div',{class:'hang-chon'},nut,dang?nutXoa('Ngừng công khai',async()=>{try{await K.congKhai(true);bao('Đã ngừng công khai số liệu.');}catch(e){loiGhi(e);}}):null));}
 
 /* ---------- Quản trị: nhật ký thay đổi ---------- */
 function ngayISO(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
@@ -1195,6 +1221,11 @@ function moGiaoNV(nv,pre){const K=window.KHO_NQ,sua=!!nv;pre=pre||{};
 
 /* ---------- Trang chủ: việc của tôi ---------- */
 function khoiTrangChuTK(){if(!TK())return null;const K=window.KHO_NQ,t=K.toi(),ds=dsNV().filter(nv=>nv.tt!=='huy');
+  if(K.khach){const ck=ttCongKhai();
+    return h('section',{class:'viec-toi cong-khai'},h('div',{class:'vt-dau'},h('i',{class:'tk-av lon ck-av',html:ICON.congkhai}),
+      h('div',null,h('span',{class:'phu nho'},'Số liệu công khai'),h('b',null,ck.kyCuoi?'Kết quả đến hết '+tenKy(ck.kyCuoi).toLowerCase():'Kết quả thực hiện chỉ tiêu Nghị quyết'),
+        h('span',{class:'phu nho'},'Ban Xây dựng Đảng công khai'+(ck.luc?' lúc '+thoiGian(ck.luc):'')+' sau khi khóa sổ. Ghi chú, nguồn số liệu, ý kiến chỉ đạo, nhiệm vụ chỉ hiển thị với tài khoản đã đăng nhập.')),
+      nutDangNhap()));}
   const vtO=(ic,so_,nhan,loai,lc,i)=>h('a',{class:'vt-o vao'+(lc?' '+lc:''),style:'--i:'+i,href:'#nhiem-vu',onclick:()=>{S.locNV=Object.assign(S.locNV||{dv:laDMk()?'toi':'',q:''},{tt:loai});}},h('i',{html:ICON[ic]}),h('b',{class:'ts-so'},so_),h('span',null,nhan));
   const chao=h('div',{class:'vt-dau'},h('i',{class:'tk-av lon vai-'+K.vai},K.chuDau(t.ten)),h('div',null,h('span',{class:'phu nho'},'Xin chào đồng chí'),h('b',null,t.ten||''),h('span',{class:'phu nho'},(TEN_VAI_TK[K.vai]||'')+(t.chucVu?' · '+t.chucVu:'')+(t.dv?' · '+tenDVNgan(t.dv):''))),
     laTTk()?h('button',{class:'nut-chinh',type:'button',onclick:()=>moGiaoNV(),html:ICON.them+'<span>Giao nhiệm vụ</span>'}):null);

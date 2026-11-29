@@ -8,7 +8,7 @@ Trang chạy trên GitHub Pages là trang tĩnh: tự nó không lưu được t
 
 Làm một lần, khoảng 20 phút, bằng tài khoản Google của Ban Xây dựng Đảng (tài khoản này là chủ sở hữu dự án; nên bật xác minh 2 bước).
 
-> **Tình trạng (29/11/2026): các mục A, B, C đã làm xong.** Dự án `theo-doi-chi-tieu-nq-thanhquoi` (gói Spark); Firestore `(default)` bản Standard, vị trí asia-southeast1 (Singapore), chế độ production; đã bật Email/Password; đã cài và chạy thử `firestore.rules` trên máy chủ; đã đăng ký ứng dụng web, cấu hình nằm trong `data/cau_hinh.js`. Tài khoản quản trị đầu tiên đã nhận quyền; đã nạp 175 bản ghi ban đầu. Hai tài khoản thử `thu.daumoi`, `thu.thuongtruc` đã **khóa** sau khi kiểm tra quy tắc (có thể xóa hẳn ở Authentication → Users). Còn lại: đưa bộ tệp lên GitHub, thêm tên miền `<tên-tài-khoản>.github.io` ở bước A7, cấp tài khoản cho các đơn vị.
+> **Tình trạng (29/11/2026): các mục A, B, C đã làm xong.** Dự án `theo-doi-chi-tieu-nq-thanhquoi` (gói Spark); Firestore `(default)` bản Standard, vị trí asia-southeast1 (Singapore), chế độ production; đã bật Email/Password; đã cài và chạy thử `firestore.rules` trên máy chủ; đã đăng ký ứng dụng web, cấu hình nằm trong `data/cau_hinh.js`. Tài khoản quản trị đầu tiên đã nhận quyền; đã nạp 175 bản ghi ban đầu. Hai tài khoản thử `thu.daumoi`, `thu.thuongtruc` đã **khóa** sau khi kiểm tra quy tắc (có thể xóa hẳn ở Authentication → Users). Trang chạy tại **https://xthanhquoi.github.io/theodoinq/** (kho `xthanhquoi/theodoinq`); tên miền `xthanhquoi.github.io` đã thêm ở bước A7. Còn lại: cấp tài khoản cho các đơn vị.
 
 ## A. Tạo dự án Firebase
 
