@@ -41,9 +41,9 @@ Các giá trị cấu hình không phải mật khẩu (Firebase thiết kế đ
 2. Đăng nhập bằng thư điện tử, mật khẩu đã tạo ở bước A6. Trang hiện **Thiết lập lần đầu** → nhập họ tên, chức vụ → **Nhận quyền quản trị** (chỉ người đầu tiên làm được bước này).
 3. **Quản trị → Cơ sở dữ liệu → Dùng tệp số liệu đi kèm trang** → kiểm tra số bản ghi → **Nạp … bản ghi** (bấm hai lần để xác nhận). Danh mục 16 chỉ tiêu, các chỉ số, đơn vị và số liệu đã có được đưa vào cơ sở dữ liệu.
 4. **Quản trị → Tài khoản → Cấp tài khoản** cho từng người:
-   - **Thường trực**: Bí thư, Phó Bí thư Đảng ủy (ghi ý kiến chỉ đạo, giao nhiệm vụ, đánh giá kết quả).
+   - **Thường trực**: Bí thư, Phó Bí thư Đảng ủy, các đồng chí Ủy viên Ban Thường vụ (ghi ý kiến chỉ đạo, giao nhiệm vụ, đánh giá kết quả).
    - **Đầu mối**: thủ trưởng hoặc cán bộ được giao của từng phòng ban, đơn vị (chọn đúng đơn vị: chỉ nhập được chỉ số đơn vị phụ trách).
-   - **Xem**: Ủy viên Ban Thường vụ, cán bộ cần theo dõi.
+   - **Xem**: cán bộ cần theo dõi.
    - **Quản trị**: cán bộ Ban Xây dựng Đảng phụ trách trang.
    Sau mỗi lần cấp, bấm **Sao chép thông tin** và gửi riêng cho người dùng; người dùng phải đổi mật khẩu tạm ở lần đăng nhập đầu tiên.
 5. Kho GitHub là kho công khai: sau khi nạp xong, nên xóa tệp `data/du_lieu.js` khỏi kho (Ban giữ bản trên máy) để số liệu chỉ còn trong cơ sở dữ liệu có đăng nhập.
@@ -57,6 +57,7 @@ Các giá trị cấu hình không phải mật khẩu (Firebase thiết kế đ
 
 ## D. Hằng tháng
 
+- Kỳ số liệu tự mở theo lịch: ngày 01 hằng tháng mở kỳ của tháng liền trước (01/12 mở kỳ tháng 11; 01/01 mở kỳ tháng 12). Cần nhập sớm (số liệu đến giữa tháng, ước thực hiện cả năm phục vụ tổng kết) thì **Quản trị → Khóa sổ kỳ, hạn cập nhật → Kỳ mở nhập → Mở trước đến…**; chọn lại “Theo lịch” để trở về như cũ.
 - Đầu mối đăng nhập, nhập số liệu kỳ liền trước; Thường trực xem, chỉ đạo, giao nhiệm vụ; các đơn vị báo cáo nhiệm vụ trên trang.
 - Ban Xây dựng Đảng khóa sổ kỳ sau khi tổng hợp báo cáo (trang tự công khai số liệu kỳ đó cho người không đăng nhập), rồi **Quản trị → Cơ sở dữ liệu → Tải tệp sao lưu toàn bộ** và giữ tệp trên máy của Ban.
 - Cán bộ chuyển công tác: khóa tài khoản ngay; cấp tài khoản cho người thay thế.

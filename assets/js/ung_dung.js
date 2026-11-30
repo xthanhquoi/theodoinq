@@ -20,11 +20,16 @@ const pad=n=>String(n).padStart(2,'0');
 const NF=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2});
 function so(v){return (typeof v!=='number'||!isFinite(v))?'—':NF.format(v);}
 function pt(x){return (typeof x!=='number'||!isFinite(x))?'—':NF.format(Math.round(x*1000)/10)+'%';}
-function kyHH(){const d=new Date();let y=d.getFullYear(),m=d.getMonth();if(m===0){y-=1;m=12;}return y+'-'+pad(m);}
+/* Kỳ theo lịch = tháng liền trước (ngày 01/12 mở kỳ tháng 11). Quản trị mở trước được đến kỳ S.cfg.mo_den (nhập sớm, ước thực hiện cả năm).
+   kyHH() = kỳ cần nhập: kỳ đầu tiên chưa khóa sổ, tính từ kỳ theo lịch đến kỳ mở xa nhất. */
+function kyLich(){const d=new Date();let y=d.getFullYear(),m=d.getMonth();if(m===0){y-=1;m=12;}return y+'-'+pad(m);}
+function kySau(k){let y=+k.slice(0,4),m=+k.slice(5)+1;if(m>12){m=1;y+=1;}return y+'-'+pad(m);}
+function kyMoDen(){const l=kyLich(),m=S.cfg&&S.cfg.mo_den;return (typeof m==='string'&&/^\d{4}-\d{2}$/.test(m)&&m>l)?m:l;}
+function kyHH(){const l=kyLich(),cuoi=kyMoDen();let k=l;while(k<cuoi&&khoa(k))k=kySau(k);return k;}
 const tenKy=k=>'Tháng '+(+k.slice(5))+'/'+k.slice(0,4);
 function ngayCuoi(k){const y=+k.slice(0,4),m=+k.slice(5);return pad(new Date(y,m,0).getDate())+'/'+pad(m)+'/'+y;}
 function thangSau(k){let y=+k.slice(0,4),m=+k.slice(5)+1;if(m>12){m=1;y+=1;}return pad(m)+'/'+y;}
-function dsKy(){const hh=kyHH(),out=[];for(let y=2026;y<=2030;y++)for(let m=1;m<=12;m++){const k=y+'-'+pad(m);if(k>hh)return out.length?out:['2026-01'];out.push(k);}return out;}
+function dsKy(){const hh=kyMoDen(),out=[];for(let y=2026;y<=2030;y++)for(let m=1;m<=12;m++){const k=y+'-'+pad(m);if(k>hh)return out.length?out:['2026-01'];out.push(k);}return out;}
 function thoiGian(iso){if(!iso)return '';const d=new Date(iso);if(isNaN(d))return '';return pad(d.getHours())+':'+pad(d.getMinutes())+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();}
 function boDau(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();}
 const catNgan=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s;};
@@ -725,8 +730,17 @@ function qtKhoaSo(){const nam=S.namQT;
         bao((kk[ky]?'Đã khóa sổ ':'Đã mở khóa ')+tenKy(ky)+'.'+them);}catch(er){loiGhi(er);}finally{b.disabled=false;}}},h('b',null,'Tháng '+i),h('span',null,bat?'Đã khóa sổ':'Đang mở')));}
   const han=h('input',{type:'number',min:'1',max:'28',id:'han-ngay','aria-label':'Hạn cập nhật, ngày trong tháng',style:'width:6em',value:S.cfg.han_ngay||''});
   const nutHan=h('button',{class:'nut',type:'button',onclick:async()=>{const v=han.value?Math.max(1,Math.min(28,Math.round(+han.value))):null;try{await luuCfg({han_ngay:v});bao(v?'Hạn cập nhật: ngày '+v+' của tháng liền sau kỳ.':'Đã bỏ hạn cập nhật.');}catch(e){loiGhi(e);}}},'Lưu hạn');
+  const lich=kyLich(),moSel=h('select',{'aria-label':'Kỳ mở nhập số liệu'});
+  moSel.append(h('option',{value:''},'Theo lịch: đến '+tenKy(lich)+' (tháng liền trước)'));
+  let kk=lich;for(let i=0;i<3;i++){kk=kySau(kk);moSel.append(h('option',{value:kk},'Mở trước đến '+tenKy(kk)));}
+  const moCo=(typeof S.cfg.mo_den==='string'&&S.cfg.mo_den>lich)?S.cfg.mo_den:'';
+  if(moCo&&moCo>kk)moSel.append(h('option',{value:moCo},'Mở trước đến '+tenKy(moCo)));
+  moSel.value=moCo;
+  const nutMo=h('button',{class:'nut',type:'button',onclick:async()=>{const v=moSel.value||null;try{await luuCfg({mo_den:v});bao(v?'Đã mở trước đến '+tenKy(v)+': đầu mối nhập được số liệu các kỳ này ngay.':'Kỳ số liệu mở theo lịch (tháng liền trước).');}catch(e){loiGhi(e);}}},'Lưu kỳ mở');
   return h('section',{class:'khoi','data-giu':''},h('h2',null,'Khóa sổ kỳ, hạn cập nhật'),h('p',{class:'phu nho'},'Kỳ đã khóa sổ thì đầu mối không sửa được số liệu; quản trị vẫn sửa được. Chọn năm để khóa sổ và nhập chỉ tiêu năm ở các mục dưới.'),
-    h('div',{class:'hang-chon'},namSel),luoi,h('div',{class:'hang-chon'},h('label',null,h('span',null,'Hạn cập nhật: ngày'),han),h('span',{class:'phu nho'},'của tháng liền sau kỳ số liệu'),nutHan));}
+    h('div',{class:'hang-chon'},namSel),luoi,h('div',{class:'hang-chon'},h('label',null,h('span',null,'Hạn cập nhật: ngày'),han),h('span',{class:'phu nho'},'của tháng liền sau kỳ số liệu'),nutHan),
+    h('div',{class:'hang-chon'},h('label',null,h('span',null,'Kỳ mở nhập'),moSel),nutMo),
+    h('p',{class:'phu nho'},'Kỳ số liệu tự mở theo lịch: mỗi tháng mở kỳ của tháng liền trước (ngày 01/12 mở kỳ tháng 11, ngày 01/01 mở kỳ tháng 12). Khi cần nhập sớm (số liệu đến giữa tháng, ước thực hiện cả năm phục vụ tổng kết), chọn kỳ mở trước; đầu mối nhập được ngay, màn hình Cập nhật mặc định kỳ đầu tiên chưa khóa sổ.'));}
 function qtChiSo(){const nam=S.namQT,tb=h('tbody');
   dsCS().forEach(m=>{const ten=h('textarea',{rows:'2','aria-label':'Tên chỉ số '+m.so},m.ten),dvt=h('input',{type:'text',value:m.dvt||'','aria-label':'Đơn vị tính',style:'width:7em'});
     const kieu=h('select',{'aria-label':'Cách đánh giá'},KIEU.map(k=>h('option',{value:k[0]},k[1])));kieu.value=m.kieu;
@@ -986,7 +1000,7 @@ function qtTaiKhoan(){const K=window.KHO_NQ,ds=dsTK(),loc=S.locTK;
   veDs();
   return h('section',{class:'khoi','data-giu':''},
     h('div',{class:'form-dau'},h('h2',null,'Tài khoản người dùng'),h('button',{class:'nut-chinh',type:'button',onclick:()=>moFormTK(),html:ICON.them+'<span>Cấp tài khoản</span>'})),
-    h('p',{class:'phu nho'},'Mỗi người một tài khoản. Đầu mối: thủ trưởng hoặc cán bộ được giao của phòng ban, đơn vị (nhập số liệu chỉ số đơn vị phụ trách, báo cáo nhiệm vụ). Thường trực: Bí thư, Phó Bí thư Đảng ủy (ghi ý kiến chỉ đạo, giao nhiệm vụ). Xem: Ủy viên Ban Thường vụ, cán bộ theo dõi.'),
+    h('p',{class:'phu nho'},'Mỗi người một tài khoản. Đầu mối: thủ trưởng hoặc cán bộ được giao của phòng ban, đơn vị (nhập số liệu chỉ số đơn vị phụ trách, báo cáo nhiệm vụ). Thường trực: Bí thư, Phó Bí thư, Ủy viên Ban Thường vụ (ghi ý kiến chỉ đạo, giao nhiệm vụ). Xem: cán bộ cần theo dõi.'),
     chips,h('div',{class:'hang-chon'},tim,h('label',{class:'ck'},ck,' Hiện cả tài khoản đã khóa'+(khoaN?' ('+khoaN+')':''))),luoi);}
 function moFormTK(x){const K=window.KHO_NQ,moi=!x;
   const ten=h('input',{type:'text',value:x?(x.ten||''):'',autocomplete:'off',placeholder:'Ví dụ: Nguyễn Văn A'}),cv=h('input',{type:'text',value:x?(x.chucVu||''):'',autocomplete:'off',placeholder:'Ví dụ: Trưởng phòng Kinh tế xã'});
@@ -1249,8 +1263,8 @@ function veHuongDanTK(){const K=window.KHO_NQ,dong=(v,mt)=>h('tr',null,h('td',nu
         h('li',null,'Bấm tên tài khoản trên thanh tiêu đề để xem quyền, đổi mật khẩu, đăng xuất. Dùng máy công cộng thì bỏ chọn “Ghi nhớ đăng nhập” và đăng xuất khi xong.'),
         h('li',null,'Quên mật khẩu: tài khoản dùng thư điện tử bấm “Quên mật khẩu?” ở màn hình đăng nhập; tài khoản dùng tên đăng nhập liên hệ Ban Xây dựng Đảng để được cấp lại.'))),
     h('section',{class:'khoi khoi-anh'},h('div',null,h('h2',null,'Đầu mối cập nhật số liệu'),h('ol',{class:'buoc'},
-      h('li',null,'Đăng nhập; Trang chủ hiện ô “chỉ số đã có số liệu” của đơn vị trong tháng liền trước. Bấm ô đó hoặc mục ',h('b',null,'Cập nhật'),'.'),
-      h('li',null,'Trang tự chọn đơn vị của tài khoản. Chọn kỳ (mặc định tháng liền trước), nhập số liệu lũy kế từ đầu năm đến hết ngày cuối tháng, ví dụ 23.740 hoặc 97,1.'),
+      h('li',null,'Đăng nhập; Trang chủ hiện ô “chỉ số đã có số liệu” của đơn vị trong kỳ cần nhập (tháng liền trước hoặc kỳ được mở trước). Bấm ô đó hoặc mục ',h('b',null,'Cập nhật'),'.'),
+      h('li',null,'Trang tự chọn đơn vị của tài khoản. Chọn kỳ (mặc định kỳ cần nhập: tháng liền trước, hoặc kỳ Ban Xây dựng Đảng mở trước), nhập số liệu lũy kế từ đầu năm đến hết ngày cuối tháng, ví dụ 23.740 hoặc 97,1.'),
       h('li',null,'Ghi chú kết quả nổi bật, nguyên nhân chậm, giải pháp, kiến nghị; ghi nguồn, căn cứ số liệu. Bấm ',h('b',null,'Lưu'),' từng dòng hoặc ',h('b',null,'Lưu tất cả thay đổi'),': số liệu vào ngay cơ sở dữ liệu chung, mọi người cùng thấy.'),
       h('li',null,'Kỳ đã khóa sổ thì không sửa được; cần điều chỉnh, đề nghị Ban Xây dựng Đảng.'))),h('div',{class:'mh'},anh('cap_nhat','Minh họa cán bộ cập nhật số liệu'))),
     h('section',{class:'khoi khoi-anh'},h('div',null,h('h2',null,'Thường trực chỉ đạo, giao nhiệm vụ'),h('ol',{class:'buoc'},
