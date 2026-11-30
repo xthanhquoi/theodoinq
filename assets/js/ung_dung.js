@@ -24,7 +24,8 @@ function pt(x){return (typeof x!=='number'||!isFinite(x))?'—':NF.format(Math.r
    kyHH() = kỳ cần nhập: kỳ đầu tiên chưa khóa sổ, tính từ kỳ theo lịch đến kỳ mở xa nhất. */
 function kyLich(){const d=new Date();let y=d.getFullYear(),m=d.getMonth();if(m===0){y-=1;m=12;}return y+'-'+pad(m);}
 function kySau(k){let y=+k.slice(0,4),m=+k.slice(5)+1;if(m>12){m=1;y+=1;}return y+'-'+pad(m);}
-function kyMoDen(){const l=kyLich(),m=S.cfg&&S.cfg.mo_den;return (typeof m==='string'&&/^\d{4}-\d{2}$/.test(m)&&m>l)?m:l;}
+function kyKhoaCuoi(){const k=(S.cfg&&S.cfg.khoa)||{};let c='';for(const x in k)if(k[x]&&/^\d{4}-\d{2}$/.test(x)&&x>c)c=x;return c;}
+function kyMoDen(){const l=kyLich(),m=S.cfg&&S.cfg.mo_den,kc=kyKhoaCuoi();let r=l;if(typeof m==='string'&&/^\d{4}-\d{2}$/.test(m)&&m>r)r=m;if(kc>r)r=kc;return r;}
 function kyHH(){const l=kyLich(),cuoi=kyMoDen();let k=l;while(k<cuoi&&khoa(k))k=kySau(k);return k;}
 const tenKy=k=>'Tháng '+(+k.slice(5))+'/'+k.slice(0,4);
 function ngayCuoi(k){const y=+k.slice(0,4),m=+k.slice(5);return pad(new Date(y,m,0).getDate())+'/'+pad(m)+'/'+y;}
@@ -78,7 +79,8 @@ function moTaTL(m,d){if(!d.g.r||m.kieu==='dinhtinh'||d.tl==null)return '';const 
   if(ss==='<'||ss==='<=')return '';return 'đạt '+pt(v/kh)+' chỉ tiêu năm';}
 function chip(st){return h('span',{class:'tt '+st},TT[st].ten);}
 function chiDaoMoi(ctId){let b=null;S.cd.forEach(c=>{if(c.ct===ctId&&(!b||(c.luc||'')>(b.luc||'')))b=c;});return b;}
-function kyMacDinh(){const hh=kyHH(),coDL=k=>{for(const r of S.kq.values())if(r.ky===k&&(typeof r.gt==='number'||r.dat))return true;return false;};
+/* Kỳ mặc định để xem: không vượt quá max(tháng liền trước, kỳ mới nhất đã khóa sổ) – kỳ mở trước chưa khóa sổ (ước thực hiện) không thành mặc định. */
+function kyMacDinh(){const l=kyLich(),kc=kyKhoaCuoi(),hh=kc>l?kc:l,coDL=k=>{for(const r of S.kq.values())if(r.ky===k&&(typeof r.gt==='number'||r.dat))return true;return false;};
   if(coDL(hh))return hh;const ks=[...new Set([...S.kq.values()].map(r=>r.ky))].filter(k=>k&&k<=hh).sort();return ks.length?ks[ks.length-1]:hh;}
 
 /* ---------- Tên người ---------- */
