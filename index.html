@@ -21,9 +21,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/giao_dien.css?v=20261130-0941">
-<link rel="preload" as="image" href="assets/img/minh_hoa/trang_chu.jpg">
-<script>(function(){try{var t=localStorage.getItem('ctnq_gh_giao_dien');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/css/giao_dien.css?v=20261213-2005">
+<link rel="preload" as="image" type="image/webp" media="(min-width:761px)" imagesrcset="assets/img/minh_hoa/trang_chu-1600.webp 1600w, assets/img/minh_hoa/trang_chu-1200.webp 1200w, assets/img/minh_hoa/trang_chu-800.webp 800w" imagesizes="(max-width:1440px) 100vw, 1408px">
+<link rel="preload" as="image" type="image/webp" media="(max-width:760px)" imagesrcset="assets/img/minh_hoa/trang_chu_dt-1000.webp 1000w, assets/img/minh_hoa/trang_chu_dt-600.webp 600w" imagesizes="100vw">
+<script>(function(){try{var t=localStorage.getItem('ctnq_gh_giao_dien');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('ctnq_giam_cd')==='1')document.documentElement.setAttribute('data-cd','giam');}catch(e){}})();</script>
 </head>
 <body>
 <div class="dinh" id="dinh">
@@ -46,15 +47,17 @@
 </header>
 <nav class="dh-nav" aria-label="Các màn hình"><div class="khung" id="dh-nav-k"></div></nav>
 </div>
-<main class="khung" id="noi-dung"><p class="tai">Đang tải danh mục chỉ tiêu và số liệu…</p></main>
+<main class="khung" id="noi-dung"><div class="man xuong" role="status" aria-live="polite"><span class="an-chu">Đang tải danh mục chỉ tiêu và số liệu…</span><div class="the-so-luoi"><div class="x-o x-the"></div><div class="x-o x-the"></div><div class="x-o x-the"></div><div class="x-o x-the"></div><div class="x-o x-the"></div><div class="x-o x-the"></div></div><div class="x-o x-lon"></div></div></main>
 <div class="lop" id="lop" hidden></div>
 <div class="lop" id="hop" hidden></div>
-<footer class="chan"><div class="khung chan-k"><span>Đảng bộ xã Thạnh Quới · Ban Xây dựng Đảng tham mưu, quản trị</span><span id="chan-dl"></span></div></footer>
+<footer class="chan"><div class="khung chan-k"><span>Đảng bộ xã Thạnh Quới · Ban Xây dựng Đảng tham mưu, quản trị</span><span id="chan-dl"></span><button class="nut-lk chan-cd" id="nut-giam-cd" type="button" aria-pressed="false">Giảm hiệu ứng chuyển động</button></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<button class="len-dau" id="len-dau" type="button" title="Lên đầu trang" aria-label="Lên đầu trang" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="tc-tien" id="tc-tien" hidden><i></i></div>
 <noscript><p class="khung" style="padding-block:24px">Trang cần bật JavaScript để hiển thị số liệu.</p></noscript>
-<script>window.ANH_NQ=["trang_chu","linh_vuc_xd","linh_vuc_kt","linh_vuc_xh","linh_vuc_qp","cap_nhat","trinh_chieu"];</script>
-<script src="data/cau_hinh.js?v=20261130-0941"></script>
-<script src="assets/js/kho_du_lieu.js?v=20261130-0941"></script>
-<script src="assets/js/ung_dung.js?v=20261130-0941"></script>
+<script>window.ANH_NQ=["trang_chu","linh_vuc_xd","linh_vuc_kt","linh_vuc_xh","linh_vuc_qp","cap_nhat","trinh_chieu"];window.ANH_WEBP={"cap_nhat":[1200,800,480],"dang_nhap":[1536,960,640],"linh_vuc_kt":[1200,800,480],"linh_vuc_qp":[1200,800,480],"linh_vuc_xd":[1200,800,480],"linh_vuc_xh":[1200,800,480],"trang_chu":[1600,1200,800],"trang_chu_dt":[1000,600],"trang_thai_khoa_so":[400,240],"trang_thai_khong_thay":[400,240],"trang_thai_mat_mang":[400,240],"trang_thai_trong":[400,240],"trinh_chieu":[1200,800,480]};</script>
+<script src="data/cau_hinh.js?v=20261213-2005"></script>
+<script src="assets/js/kho_du_lieu.js?v=20261213-2005"></script>
+<script src="assets/js/ung_dung.js?v=20261213-2005"></script>
 </body>
 </html>

@@ -86,11 +86,13 @@ function manTK(the) {
   const main = $('#noi-dung'); if (!main) { document.addEventListener('DOMContentLoaded', () => manTK(the), { once: true }); return; }
   document.body.classList.add('man-tk');
   const td = $('#dau-td'); if (td && !td.querySelector('.td-ngan')) td.replaceChildren(h('span', { class: 'td-dai' }, 'Theo dõi thực hiện chỉ tiêu Nghị quyết'), h('span', { class: 'td-ngan' }, 'Chỉ tiêu Nghị quyết'));
-  const anh = h('img', { class: 'dn-nen', src: anhURL('trang_chu'), alt: '', decoding: 'async' });
-  anh.addEventListener('error', () => { if (anh.dataset.md) return; anh.dataset.md = '1'; anh.src = 'assets/img/mac_dinh/trang_chu.svg'; });
+  const dn = window.ANH_WEBP && window.ANH_WEBP.dang_nhap;
+  const anh = h('img', { class: 'dn-nen', src: dn ? 'assets/img/minh_hoa/dang_nhap.jpg' : anhURL('trang_chu'), alt: '', decoding: 'async' });
+  anh.addEventListener('error', () => { if (anh.dataset.md) return; anh.dataset.md = '1'; const p = anh.parentNode; if (p && p.tagName === 'PICTURE') p.querySelectorAll('source').forEach(s => s.remove()); anh.src = 'assets/img/mac_dinh/trang_chu.svg'; });
+  const nen = dn ? h('picture', null, h('source', { type: 'image/webp', srcset: dn.map(x => 'assets/img/minh_hoa/dang_nhap-' + x + '.webp ' + x + 'w').join(', '), sizes: '(max-width:860px) 100vw, 56vw' }), anh) : anh;
   const tinh = (ic, td, mt, i) => h('li', { style: '--i:' + i }, h('i', { html: IC[ic] }), h('div', null, h('b', null, td), h('span', null, mt)));
   main.replaceChildren(h('div', { class: 'dn' },
-    h('section', { class: 'dn-trai' }, anh, h('div', { class: 'dn-phu' }),
+    h('section', { class: 'dn-trai' }, nen, h('div', { class: 'dn-phu' }),
       h('div', { class: 'dn-noi' },
         h('span', { class: 'dn-nho' }, 'Đảng bộ xã Thạnh Quới · Nhiệm kỳ 2025 – 2030'),
         h('h1', null, 'Theo dõi thực hiện ', h('em', null, 'chỉ tiêu Nghị quyết')),
