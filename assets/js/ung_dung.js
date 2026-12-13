@@ -118,7 +118,9 @@ function ve(){
   if(!S.kyChon||!S.ky)S.ky=kyMacDinh();
   const moi=S.view!==S.viewVe;
   /* Đổi màn hình: chuyển cảnh mờ chéo 0,2 giây (trình duyệt hỗ trợ View Transitions); không thì đổi ngay như cũ */
-  if(moi&&S.viewVe!=null&&document.startViewTransition&&!giamCD()&&!document.hidden){try{document.startViewTransition(()=>veNgay(moi));return;}catch(e){}}
+  if(moi&&S.viewVe!=null&&document.startViewTransition&&!giamCD()&&!document.hidden){try{let xong=false;const vt=document.startViewTransition(()=>{if(xong)return;xong=true;veNgay(moi);});
+    /* Trang hiện nhưng trình duyệt không vẽ khung hình (cửa sổ bị che, khung nhúng): sau 0,3 giây đổi màn hình ngay, bỏ hiệu ứng */
+    setTimeout(()=>{if(xong)return;xong=true;try{vt.skipTransition();}catch(e){}veNgay(moi);},300);return;}catch(e){}}
   veNgay(moi);}
 function veNgay(moi){
   veNguoiXem();capNhatTieuDe();veChan();dungCuon();
@@ -160,7 +162,7 @@ function demLen(root){let giam=giamCD();if(giam)return;
     const thap=m[2]?m[2].length-1:0,v=Number(m[1].replace(/\./g,'')+(m[2]?'.'+m[2].slice(1):''));if(!isFinite(v)||v<=0)return;
     const f=new Intl.NumberFormat('vi-VN',{minimumFractionDigits:thap,maximumFractionDigits:thap}),t0=performance.now(),dai=Math.min(600,350+v*8);
     const buoc=now=>{if(!el.isConnected)return;const p=Math.min(1,(now-t0)/dai),e=1-Math.pow(1-p,3);el.textContent=p<1?f.format(v*e)+m[3]:t;if(p<1)requestAnimationFrame(buoc);};
-    el.textContent=f.format(0)+m[3];requestAnimationFrame(buoc);});}
+    el.textContent=f.format(0)+m[3];requestAnimationFrame(buoc);setTimeout(()=>{if(el.isConnected)el.textContent=t;},dai+400);});}
 function veView(){
   if(S.loi==='khong_vien')return thongBao('Chưa nạp được bộ phận dữ liệu của trang','Thiếu tệp assets/js/kho_du_lieu.js. Kiểm tra lại bộ tệp đã tải lên GitHub (giữ nguyên cấu trúc thư mục).','trang_thai_mat_mang');
   if(S.loi==='khong_db')return thongBao('Chưa đọc được tệp số liệu','Trang chưa đọc được tệp data/du_lieu.js. Kiểm tra tệp đã được tải lên đúng thư mục data của kho GitHub; nếu vừa thay tệp, chờ 1 - 2 phút rồi tải lại trang.','trang_thai_mat_mang');
