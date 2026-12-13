@@ -119,6 +119,8 @@ function ve(){
   const moi=S.view!==S.viewVe;
   /* Đổi màn hình: chuyển cảnh mờ chéo 0,2 giây (trình duyệt hỗ trợ View Transitions); không thì đổi ngay như cũ */
   if(moi&&S.viewVe!=null&&document.startViewTransition&&!giamCD()&&!document.hidden){try{let xong=false;const vt=document.startViewTransition(()=>{if(xong)return;xong=true;veNgay(moi);});
+    /* Hiệu ứng bị bỏ qua (bấm nhanh, ẩn trang) là bình thường: không báo lỗi ra bảng điều khiển */
+    ['ready','finished','updateCallbackDone'].forEach(k=>{try{vt[k]&&vt[k].catch(()=>{});}catch(e){}});
     /* Trang hiện nhưng trình duyệt không vẽ khung hình (cửa sổ bị che, khung nhúng): sau 0,3 giây đổi màn hình ngay, bỏ hiệu ứng */
     setTimeout(()=>{if(xong)return;xong=true;try{vt.skipTransition();}catch(e){}veNgay(moi);},300);return;}catch(e){}}
   veNgay(moi);}
