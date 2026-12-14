@@ -497,8 +497,10 @@ async function saoLuu() {
   return { blob: new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' }), ten: 'sao_luu_chi_tieu_nq_' + dauThoiGian(now) + '.json', dem: dem };
 }
 /* Công khai số liệu tổng quát: bản tóm tắt congkhai/tongquan (ai cũng đọc được) gồm danh mục và số liệu các kỳ ĐÃ KHÓA SỔ;
-   không có ghi chú, nguồn, người nhập, lịch sử sửa, ý kiến chỉ đạo, nhiệm vụ, tài khoản. tat = true: ngừng công khai (xóa bản tóm tắt). */
-async function congKhai(tat) {
+   quản trị chọn thêm được các kỳ CHƯA khóa sổ đến hết kỳ denKy (kyMo: khách thấy nhãn "chưa khóa sổ", số liệu còn thay đổi).
+   Không có ghi chú, nguồn, người nhập, lịch sử sửa, ý kiến chỉ đạo, nhiệm vụ, tài khoản. tat = true: ngừng công khai (xóa bản tóm tắt).
+   denKy: '' = chỉ các kỳ đã khóa sổ; không truyền = giữ lựa chọn của bản đang công khai (khóa sổ, mở khóa, lưu số liệu tự công khai lại). */
+async function congKhai(tat, denKy) {
   canQT();
   if (tat) { await ghi([{ loai: 'xoa', path: 'congkhai/tongquan' }], 'Ngừng công khai số liệu tổng quát'); return null; }
   const lay = async b => { const s = await F.getDocs(F.collection(fs, b)); const o = {}; s.forEach(d => { o[d.id] = thuong(d.data()); }); return o; };
@@ -507,14 +509,16 @@ async function congKhai(tat) {
     [nhomct, chitieu, donvi, ketqua] = await Promise.all(['nhomct', 'chitieu', 'donvi', 'ketqua'].map(lay));
     const c = await F.getDoc(F.doc(fs, 'cauhinh', 'chung')); chung = c.exists() ? thuong(c.data()) : {};
   } catch (e) { throw loiFB(e); }
-  const khoa = (chung && chung.khoa) || {}, ky = Object.keys(khoa).filter(k => khoa[k] === true).sort();
-  const o = { luc: iso(), nguoi: toi.ten || '', kyCuoi: ky.length ? ky[ky.length - 1] : '', khoa: {}, nhomct: nhomct, chitieu: {}, donvi: donvi, ketqua: {} };
+  if (denKy === undefined) { try { const c0 = await F.getDoc(F.doc(fs, 'congkhai', 'tongquan')); denKy = c0.exists() ? (c0.data().kyMo || '') : ''; } catch (e) { denKy = ''; } }
+  const khoa = (chung && chung.khoa) || {}, ky = Object.keys(khoa).filter(k => khoa[k] === true).sort(), kyCuoi = ky.length ? ky[ky.length - 1] : '';
+  const kyMo = typeof denKy === 'string' && /^\d{4}-\d{2}$/.test(denKy) && denKy > kyCuoi ? denKy : '';
+  const o = { luc: iso(), nguoi: toi.ten || '', kyCuoi: kyCuoi, kyMo: kyMo, khoa: {}, nhomct: nhomct, chitieu: {}, donvi: donvi, ketqua: {} };
   ky.forEach(k => { o.khoa[k] = true; });
   Object.keys(chitieu).forEach(id => { const m = Object.assign({}, chitieu[id]); delete m.ghi; o.chitieu[id] = m; });
   let n = 0;
-  Object.keys(ketqua).forEach(id => { const r = ketqua[id]; if (!r || khoa[r.ky] !== true) return; n++; o.ketqua[id] = { ky: r.ky, ma: r.ma, gt: typeof r.gt === 'number' ? r.gt : null, dat: r.dat || null, dv: r.dv || '', luc: r.luc || '', cn: r.nguoi ? 1 : 0 }; });
-  await ghi([{ loai: 'set', path: 'congkhai/tongquan', d: o }], 'Công khai số liệu tổng quát' + (o.kyCuoi ? ' đến ' + kyChu(o.kyCuoi) : '') + ' (' + n + ' số liệu)');
-  return { luc: o.luc, kyCuoi: o.kyCuoi, so: n };
+  Object.keys(ketqua).forEach(id => { const r = ketqua[id]; if (!r || !(khoa[r.ky] === true || (kyMo && r.ky <= kyMo))) return; n++; o.ketqua[id] = { ky: r.ky, ma: r.ma, gt: typeof r.gt === 'number' ? r.gt : null, dat: r.dat || null, dv: r.dv || '', luc: r.luc || '', cn: r.nguoi ? 1 : 0 }; });
+  await ghi([{ loai: 'set', path: 'congkhai/tongquan', d: o }], 'Công khai số liệu tổng quát' + (o.kyCuoi ? ' đến ' + kyChu(o.kyCuoi) : '') + (kyMo ? ', thêm kỳ chưa khóa sổ đến ' + kyChu(kyMo) : '') + ' (' + n + ' số liệu)');
+  return { luc: o.luc, kyCuoi: o.kyCuoi, kyMo: kyMo, so: n };
 }
 function ngheNhatKy(cb, n) {
   return F.onSnapshot(F.query(F.collection(fs, 'nhatky'), F.orderBy('t', 'desc'), F.limit(n || 300)),
@@ -546,7 +550,7 @@ function taoDbKhach(d) {
   const st = new Map(), META = { fromCache: false, hasPendingWrites: false };
   const nap = (bo, m) => { if (m && typeof m === 'object') Object.keys(m).forEach(id => st.set(bo + '/' + id, m[id])); };
   nap('nhomct', d.nhomct); nap('chitieu', d.chitieu); nap('donvi', d.donvi); nap('ketqua', d.ketqua);
-  st.set('cauhinh/chung', { khoa: d.khoa || {} });
+  st.set('cauhinh/chung', d.kyMo ? { khoa: d.khoa || {}, mo_den: d.kyMo } : { khoa: d.khoa || {} });
   const snapDoc = p => { const v = st.get(p); return { id: p.split('/').pop(), exists: v !== undefined, data: () => sao(v), metadata: META }; };
   const snapCol = c => { const n = c.split('/').length + 1; const docs = Array.from(st.keys()).filter(k => k.indexOf(c + '/') === 0 && k.split('/').length === n).sort().map(snapDoc); return { docs: docs, size: docs.length, empty: !docs.length, metadata: META }; };
   const cam = () => Promise.reject({ code: 'permission_denied', message: 'Cần đăng nhập bằng tài khoản được cấp để cập nhật.' });
@@ -569,7 +573,7 @@ async function vaoCheDoKhach() {
     taiKhoan: true, khach: true, san: Promise.resolve(), trangThai: () => 'san', vai: 'khach', nguoi: { id: null, ten: '', dv: '' },
     toi: () => ({ ten: '', vai: 'khach', tenDN: '' }), TEN_VAI: TEN_VAI, MO_TA_VAI: MO_TA_VAI, TEN_TT_NV: TEN_TT_NV, DS_VAI: DS_VAI,
     duAn: (CH.firebase && CH.firebase.projectId) || '', mien: MIEN, chuDau: chuDau, luuTep: luuTep,
-    congKhaiTT: { luc: d.luc || '', kyCuoi: d.kyCuoi || '', nguoi: d.nguoi || '' },
+    congKhaiTT: { luc: d.luc || '', kyCuoi: d.kyCuoi || '', kyMo: d.kyMo || '', nguoi: d.nguoi || '' },
     phienBan: () => ({}), daMaHoa: () => false, matKhauDangDung: () => false, coMaHoa: () => false, luuDuoc: () => true,
     soThayDoi: () => 0, dsThayDoi: () => [], tepGui: () => null,
     dangNhap: () => manDangNhap({ quayLai: true })
